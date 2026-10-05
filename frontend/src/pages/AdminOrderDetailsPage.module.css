@@ -1,0 +1,71 @@
+.adminOrderDetailsPage {
+
+    width: 90%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.adminOrderDetailsPage>h1 {
+
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.orderInfo {
+
+    border: 1px solid #ddd9d9;
+    padding: 1.5rem;
+}
+
+.orderInfo h2 {
+
+    margin-bottom: 1.5rem;
+}
+
+.orderInfo p {
+
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+.orderInfo ul {
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.orderInfo li {
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #ddd9d9;
+}
+
+.orderInfo li:last-child {
+
+    border-bottom: none;
+}
+
+@media (min-width: 768px) {
+
+    .adminOrderDetailsPage {
+
+        padding: 3rem 0;
+    }
+
+    .orderInfo {
+
+        padding: 2rem;
+    }
+
+    .orderInfo li {
+
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}

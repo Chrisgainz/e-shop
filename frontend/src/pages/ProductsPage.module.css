@@ -1,0 +1,37 @@
+.productsPage {
+
+    padding: 1rem;
+}
+
+.productsPage h1 {
+
+margin-bottom: 1.5rem;
+
+
+}
+
+.productsContainer {
+
+display: grid;
+grid-template-columns: repeat(2,1fr);
+gap: 1rem;
+
+}
+
+@media (min-width:768px) {
+
+.productsPage {
+
+padding: 2rem 3rem;
+
+}
+
+.productsContainer {
+
+grid-template-columns: repeat(4,1fr);
+gap:1.5rem;
+
+}
+
+
+}

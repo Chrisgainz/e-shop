@@ -1,0 +1,90 @@
+
+.checkoutPage {
+
+    width: 90%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.checkoutPage h1 {
+
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.checkoutForm {
+
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.inputGroup {
+
+    position: relative;
+    width: 90%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.inputGroup label {
+
+    position: absolute;
+    top: 0.4rem;
+    left: 0.8rem;
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.inputGroup input {
+
+    width: 100%;
+    padding: 1.2rem 0.8rem 0.5rem;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
+
+.inputGroup input:focus {
+
+    outline: 2px solid #111;
+}
+
+.inputGroup input:hover {
+
+    background-color: #f3eded;
+}
+
+.checkoutForm button {
+
+    width: 70%;
+    background-color: #111;
+    color: yellow;
+    border: none;
+    padding: 1rem;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.checkoutForm button:hover {
+
+    background-color: rgb(65, 62, 62);
+}
+
+
+
+@media (min-width: 768px) {
+
+    .checkoutPage {
+
+        padding: 3rem 0;
+    }
+
+    .checkoutForm button {
+
+        width: 300px;
+        margin: 2rem auto 0;
+    }
+}

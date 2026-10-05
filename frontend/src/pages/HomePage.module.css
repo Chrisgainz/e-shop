@@ -1,0 +1,65 @@
+.homePage {
+    width: 100%;
+}
+
+.bgImgSection {
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 70vh;
+    background-image: url('/images/swole_bg_3.png');
+    background-size: cover;
+    background-position: center;
+    padding: 2rem;
+}
+
+.bgImgSectionContent p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.productsButton {
+    display: inline-block;
+    background-color: #111;
+    color: yellow;
+    padding: 1rem 2rem;
+    text-decoration: none;
+    font-weight: bold;
+    border: 1px solid white;
+}
+
+.productsButton:hover {
+    background-color: rgb(65, 62, 62);
+}
+
+
+
+@media (min-width: 768px) {
+    .bgImgSection {
+        min-height: 80vh;
+    }
+
+    .bgImgSectionContent h1 {
+        font-size: 4rem;
+    }
+
+    .bgImgSectionContent p {
+        font-size: 1.3rem;
+    }
+
+
+
+}
+
+@media (min-width: 920px) {
+
+    .bgImgSection {
+
+       
+        background-image: url('/images/swole_bg.png');
+      
+
+}
+}

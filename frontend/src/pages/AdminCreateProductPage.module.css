@@ -1,0 +1,84 @@
+.adminCreateProductPage {
+
+    width: 90%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.adminCreateProductPage h1 {
+
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.productForm {
+
+    border: 1px solid #ddd9d9;
+    padding: 1.5rem;
+}
+
+.inputGroup {
+
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+}
+
+.inputGroup label {
+
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.inputGroup input,
+.inputGroup textarea {
+
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.inputGroup textarea {
+
+    min-height: 150px;
+    resize: vertical;
+}
+
+.inputGroup input:focus,
+.inputGroup textarea:focus {
+
+    outline: none;
+    border-color: #111;
+}
+
+.submitButton {
+
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    background-color: #111;
+    color: yellow;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.submitButton:hover {
+
+    background-color: rgb(65, 62, 62);
+}
+
+@media (min-width: 768px) {
+
+    .adminCreateProductPage {
+        padding: 3rem 0;
+    }
+
+    .productForm {
+
+        padding: 2rem;
+    }
+}
