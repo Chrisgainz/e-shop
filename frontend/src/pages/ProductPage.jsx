@@ -7,12 +7,15 @@ import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import styles from './ProductPage.module.css'
 import api, { API_URL } from '../api/axios';
+import { getRates } from "../services/currency-service.js";
 
 
 const ProductPage = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const { addToCart } = useContext(CartContext);
+  const [eurRate, setEurRate] = useState(null);
+  
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -26,6 +29,12 @@ const ProductPage = () => {
 
     fetchProduct();
   }, [id]);
+
+  useEffect(() => {
+  getRates().then((data) => {
+    setEurRate(data.rates.EUR);
+  });
+}, []);
 
   if (!product) {
     return <div>Loading...</div>;
@@ -41,11 +50,15 @@ const ProductPage = () => {
       <div className={styles.productInfo}>
         <h1>{product.name}</h1>
 
-        <p className={styles.description}>
-          {product.description}</p>
+       <p className={styles.price}>
+  Price: ${Number(product.price).toFixed(2)}
+</p>
 
-        <p className={styles.price}>
-          Price: ${Number(product.price).toFixed(2)}</p>
+<p className={styles.price}>
+  EUR: {eurRate ? (Number(product.price) * eurRate).toFixed(2) : "..."}
+</p>
+
+
 
         <button className={styles.buyButton} onClick={() => addToCart(product)}>Add to Cart</button>
       </div>
