@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import path from 'path';
+import currencyRoutes from './routes/currency-routes.js';
 import { fileURLToPath } from 'url';
 
 
@@ -24,6 +25,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use("/api", productRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
+app.use("/api/currency", currencyRoutes);
 
 app.use(express.static(path.join(__dirname, '../frontend/dist')));
 

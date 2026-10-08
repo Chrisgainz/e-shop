@@ -1,43 +1,47 @@
-import React from 'react'
-import { useContext } from 'react';
-import { Link } from 'react-router-dom'
-import { CartContext } from '../context/CartContext';
-import styles from './ProductCard.module.css';
-import { API_URL } from '../api/axios';
+import React from "react";
+import { useContext } from "react";
+import { Link } from "react-router-dom";
+import { CartContext } from "../context/CartContext";
+import styles from "./ProductCard.module.css";
+import { API_URL } from "../api/axios";
 
-
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, eurRate }) => {
   const { addToCart } = useContext(CartContext);
   return (
     <div className={styles.card}>
       <Link to={`/products/${product.id}`} className={styles.imageLink}>
-        <img className={styles.image}
+        <img
+          className={styles.image}
           src={`${API_URL}/${product.image}`}
-          alt={product.name} />
+          alt={product.name}
+        />
       </Link>
 
       <div className={styles.content}>
-        <Link to={`/products/${product.id}`}
-          className={styles.nameLink}>
+        <Link to={`/products/${product.id}`} className={styles.nameLink}>
           <h2>{product.name}</h2>
         </Link>
 
         <div className={styles.bottomPart}>
-
-
           <p className={styles.productPrice}>
             ${Number(product.price).toFixed(2)}
           </p>
 
-          <button className={styles.buyButton}
-            onClick={() => addToCart(product)}>
+          <p>
+            EUR:{" "}
+            {eurRate ? (Number(product.price) * eurRate).toFixed(2) : "..."}
+          </p>
+
+          <button
+            className={styles.buyButton}
+            onClick={() => addToCart(product)}
+          >
             Buy
           </button>
-
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ProductCard
+export default ProductCard;
