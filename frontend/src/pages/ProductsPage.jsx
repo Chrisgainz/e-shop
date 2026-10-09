@@ -9,9 +9,14 @@ const ProductsPage = () => {
   const [eurRate, setEurRate] = useState(null);
 
   useEffect(() => {
-    getRates().then((data) => {
-      setEurRate(data.rates.EUR);
-    });
+    getRates()
+      .then((data) => {
+        setEurRate(data.rates.EUR);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch exchange rates:", error);
+        setEurRate(null);
+      });
   }, []);
 
   useEffect(() => {
