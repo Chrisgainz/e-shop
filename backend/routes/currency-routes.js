@@ -3,7 +3,7 @@ import { getRates } from "../integrations/currencyAdapter.js";
 
 const router = express.Router();
 
-router.get("/rates", async (req, res) => {
+router.get("/rates", async (req, res, next) => {
   const base = req.query.base ?? "SEK";
 
   try {
@@ -11,11 +11,7 @@ router.get("/rates", async (req, res) => {
 
     res.json(rates);
   } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      error: "Failed to fetch exchange rates",
-    });
+    next(error);
   }
 });
 

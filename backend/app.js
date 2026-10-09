@@ -1,14 +1,13 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import cors from 'cors';
-import path from 'path';
-import currencyRoutes from './routes/currency-routes.js';
-import { fileURLToPath } from 'url';
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import path from "path";
+import currencyRoutes from "./routes/currency-routes.js";
+import { fileURLToPath } from "url";
 
-
-import productRoutes from './routes/product-routes.js';
-import adminRoutes from './routes/admin-routes.js';
-import orderRoutes from './routes/order-routes.js';
+import productRoutes from "./routes/product-routes.js";
+import adminRoutes from "./routes/admin-routes.js";
+import orderRoutes from "./routes/order-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,19 +19,26 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api", productRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);
 
-app.use(express.static(path.join(__dirname, '../frontend/dist')));
+app.use((err, req, res, next) => {
+  console.error(`${req.method} ${req.originalUrl} failed: ${err.message}`);
 
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+  res.status(500).json({
+    error: "Something went wrong",
+  });
 });
 
+app.use(express.static(path.join(__dirname, "../frontend/dist")));
+
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
