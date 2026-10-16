@@ -26,6 +26,14 @@ app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);
 
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    error: "API route not found",
+    path: req.originalUrl,
+    method: req.method,
+  });
+});
+
 app.use((err, req, res, next) => {
   console.error(`${req.method} ${req.originalUrl} failed: ${err.message}`);
 
