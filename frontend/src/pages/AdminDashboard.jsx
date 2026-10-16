@@ -13,6 +13,7 @@ const AdminDashboard = () => {
         <Link to="/admin/products">Manage Products</Link>
         <Link to="/admin/orders">Manage Orders</Link>
         <Link to="/admin/products/new"> Add Product</Link>
+        <Link to="/admin/products/import">Import Products</Link>
 
       </nav>
       
