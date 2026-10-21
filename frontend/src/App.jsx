@@ -10,6 +10,7 @@ import AdminOrderDetailsPage from "./pages/AdminOrderDetailsPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCreateProductPage from "./pages/AdminCreateProductPage";
 import AdminProductImportPage from "./pages/AdminProductImportPage";
+import SearchPage from "./pages/SearchPage";
 
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -31,6 +32,7 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/products/:id" element={<ProductPage />} />
               <Route path="/products" element={<ProductsPage />} />
+              <Route path="/search" element={<SearchPage />} />
               <Route
                 path="/admin/products/new"
                 element={<AdminCreateProductPage />}

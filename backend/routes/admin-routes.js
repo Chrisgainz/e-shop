@@ -2,10 +2,15 @@ import express from "express";
 import pool from "../db.js";
 import { getSupplierCatalog } from "../integrations/supplier-adapter.js";
 import { importedProductSchema } from "../schemas/supplier-schemas.js";
+import {
+  indexProducts,
+  removeProducts,
+} from "../integrations/search-adapter.js";
 
 const router = express.Router();
 
 // Create product
+
 router.post("/admin/products", async (req, res) => {
   try {
     const { name, description, price, image } = req.body;
@@ -15,12 +20,32 @@ router.post("/admin/products", async (req, res) => {
       [name, description, price, image],
     );
 
-    res.status(201).json({
+    const product = {
       id: result.insertId,
       name,
       description,
       price,
       image,
+    };
+
+    let searchIndexUpdated = true;
+
+    try {
+      await indexProducts([product]);
+    } catch (error) {
+      searchIndexUpdated = false;
+      console.error("Failed to index new product in Algolia:", error);
+    }
+
+    res.status(201).json({
+      ...product,
+      searchIndexUpdated,
+      ...(searchIndexUpdated
+        ? {}
+        : {
+            warning:
+              "Product was saved, but the search index could not be updated.",
+          }),
     });
   } catch (error) {
     console.error("Error adding product:", error);
@@ -29,6 +54,7 @@ router.post("/admin/products", async (req, res) => {
 });
 
 // Update product
+
 router.put("/admin/products/:id", async (req, res) => {
   try {
     const { name, description, price, image } = req.body;
@@ -39,10 +65,38 @@ router.put("/admin/products/:id", async (req, res) => {
     );
 
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Product not found" });
+      const [rows] = await pool.query("SELECT id FROM products WHERE id = ?", [
+        req.params.id,
+      ]);
+
+      if (rows.length === 0) {
+        return res.status(404).json({ error: "Product not found" });
+      }
     }
 
-    res.json({ message: "Product updated" });
+    const [rows] = await pool.query("SELECT * FROM products WHERE id = ?", [
+      req.params.id,
+    ]);
+
+    let searchIndexUpdated = true;
+
+    try {
+      await indexProducts(rows);
+    } catch (error) {
+      searchIndexUpdated = false;
+      console.error("Failed to update product in Algolia:", error);
+    }
+
+    res.json({
+      message: "Product updated",
+      searchIndexUpdated,
+      ...(searchIndexUpdated
+        ? {}
+        : {
+            warning:
+              "Product was updated, but the search index could not be updated.",
+          }),
+    });
   } catch (error) {
     console.error("Error updating product:", error);
     res.status(500).json({ error: "Failed to update product" });
@@ -50,17 +104,46 @@ router.put("/admin/products/:id", async (req, res) => {
 });
 
 // Delete product
+
 router.delete("/admin/products/:id", async (req, res) => {
   try {
+    const [rows] = await pool.query("SELECT * FROM products WHERE id = ?", [
+      req.params.id,
+    ]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    const product = rows[0];
+
     const [result] = await pool.query("DELETE FROM products WHERE id = ?", [
       req.params.id,
     ]);
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Product not found" });
+    let searchIndexUpdated = true;
+
+    try {
+      const objectID = product.sku
+        ? String(product.sku)
+        : `product-${product.id}`;
+
+      await removeProducts([objectID]);
+    } catch (error) {
+      searchIndexUpdated = false;
+      console.error("Failed to remove product from Algolia:", error);
     }
 
-    res.json({ message: "Product deleted" });
+    res.json({
+      message: "Product deleted",
+      searchIndexUpdated,
+      ...(searchIndexUpdated
+        ? {}
+        : {
+            warning:
+              "Product was deleted, but the search index could not be updated.",
+          }),
+    });
   } catch (error) {
     console.error("Error deleting product:", error);
     res.status(500).json({ error: "Failed to delete product" });
@@ -68,6 +151,7 @@ router.delete("/admin/products/:id", async (req, res) => {
 });
 
 // Get all orders
+
 router.get("/admin/orders", async (req, res) => {
   try {
     const [rows] = await pool.query("SELECT * FROM orders ORDER BY id DESC");
@@ -80,6 +164,7 @@ router.get("/admin/orders", async (req, res) => {
 });
 
 // Get order by ID
+
 router.get("/admin/orders/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -215,6 +300,34 @@ router.post("/admin/products/import/:format", async (req, res) => {
     await connection.commit();
     transactionStarted = false;
 
+    let searchIndexUpdated = true;
+
+    try {
+      const skus = validProducts
+        .filter((product) => {
+          const supplierUpdatedAt = product.updatedAt
+            ? new Date(product.updatedAt.replace(" ", "T"))
+            : null;
+
+          return !(
+            supplierUpdatedAt && Number.isNaN(supplierUpdatedAt.getTime())
+          );
+        })
+        .map((product) => product.sku);
+
+      if (skus.length > 0) {
+        const [importedProducts] = await pool.query(
+          "SELECT * FROM products WHERE sku IN (?)",
+          [skus],
+        );
+
+        await indexProducts(importedProducts);
+      }
+    } catch (error) {
+      searchIndexUpdated = false;
+      console.error("Failed to sync imported products with Algolia:", error);
+    }
+
     res.json({
       format,
       received: products.length,
@@ -222,6 +335,13 @@ router.post("/admin/products/import/:format", async (req, res) => {
       updated,
       skipped: skippedProducts.length,
       skippedProducts,
+      searchIndexUpdated,
+      ...(searchIndexUpdated
+        ? {}
+        : {
+            warning:
+              "Products were imported, but the search index could not be updated.",
+          }),
     });
   } catch (error) {
     if (connection && transactionStarted) {
