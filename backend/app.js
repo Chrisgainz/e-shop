@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 import productRoutes from "./routes/product-routes.js";
 import adminRoutes from "./routes/admin-routes.js";
 import orderRoutes from "./routes/order-routes.js";
+import searchRoutes from "./routes/search-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,6 +26,7 @@ app.use("/api", productRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);
+app.use("/api/search", searchRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({
