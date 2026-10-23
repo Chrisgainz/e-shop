@@ -11,10 +11,10 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminCreateProductPage from "./pages/AdminCreateProductPage";
 import AdminProductImportPage from "./pages/AdminProductImportPage";
 import SearchPage from "./pages/SearchPage";
+import ReturnPage from './pages/ReturnPage';
 
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
-import ThankYouPage from "./pages/ThankYouPage";
 import ProductsPage from "./pages/ProductsPage";
 
 import Navbar from "./components/Navbar";
@@ -54,7 +54,8 @@ function App() {
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/thank-you" element={<ThankYouPage />} />
+              <Route path="/return" element={<ReturnPage />} />
+              
             </Routes>
           </main>
           <Footer />
