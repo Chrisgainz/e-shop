@@ -1,11 +1,16 @@
 import express from "express";
 import pool from "../db.js";
+import { receiveImage } from "../middleware/upload-image.js";
 import { getSupplierCatalog } from "../integrations/supplier-adapter.js";
 import { importedProductSchema } from "../schemas/supplier-schemas.js";
 import {
   indexProducts,
   removeProducts,
 } from "../integrations/search-adapter.js";
+import {
+  uploadProductImage,
+  removeProductImage,
+} from "../integrations/storage-adapter.js";
 
 const router = express.Router();
 
@@ -13,19 +18,33 @@ const router = express.Router();
 
 router.post("/admin/products", async (req, res) => {
   try {
-    const { name, description, price, image } = req.body;
+    const { sku, name, description, price, stock, ean, category, variants } =
+      req.body;
 
     const [result] = await pool.query(
-      "INSERT INTO products (name, description, price, image) VALUES (?, ?, ?, ?)",
-      [name, description, price, image],
+      "INSERT INTO products (sku, name, description, price, stock, ean, category, variants) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [
+        sku,
+        name,
+        description,
+        price,
+        stock,
+        ean || null,
+        category || null,
+        JSON.stringify(variants ?? []),
+      ],
     );
 
     const product = {
       id: result.insertId,
+      sku,
       name,
       description,
       price,
-      image,
+      stock,
+      ean: ean || null,
+      category: category || null,
+      variants: JSON.stringify(variants ?? []),
     };
 
     let searchIndexUpdated = true;
@@ -57,11 +76,21 @@ router.post("/admin/products", async (req, res) => {
 
 router.put("/admin/products/:id", async (req, res) => {
   try {
-    const { name, description, price, image } = req.body;
+    const { name, description, price, stock, ean, category, variants } =
+      req.body;
 
     const [result] = await pool.query(
-      "UPDATE products SET name = ?, description = ?, price = ?, image = ? WHERE id = ?",
-      [name, description, price, image, req.params.id],
+      "UPDATE products SET name = ?, description = ?, price = ?, stock = ?, ean = ?, category = ?, variants = ? WHERE id = ?",
+      [
+        name,
+        description,
+        price,
+        stock,
+        ean || null,
+        category || null,
+        JSON.stringify(variants ?? []),
+        req.params.id,
+      ],
     );
 
     if (result.affectedRows === 0) {
@@ -100,6 +129,44 @@ router.put("/admin/products/:id", async (req, res) => {
   } catch (error) {
     console.error("Error updating product:", error);
     res.status(500).json({ error: "Failed to update product" });
+  }
+});
+
+// Delete product image
+router.delete("/admin/products/:sku/image", async (req, res) => {
+  const { sku } = req.params;
+
+  try {
+    const [products] = await pool.query(
+      "SELECT image_path FROM products WHERE sku = ? LIMIT 1",
+      [sku],
+    );
+
+    if (products.length === 0) {
+      return res.status(404).json({ error: "Product not found." });
+    }
+
+    const imagePath = products[0].image_path;
+
+    if (!imagePath) {
+      return res.status(404).json({ error: "Product has no image." });
+    }
+
+    await removeProductImage(imagePath);
+
+    await pool.query(
+      `UPDATE products
+       SET image_path = NULL, image_url = NULL
+       WHERE sku = ?`,
+      [sku],
+    );
+
+    return res.json({ message: "Product image deleted." });
+  } catch (error) {
+    console.error("Failed to delete product image:", error);
+    return res.status(500).json({
+      error: "Failed to delete product image.",
+    });
   }
 });
 
@@ -358,6 +425,98 @@ router.post("/admin/products/import/:format", async (req, res) => {
       connection.release();
     }
   }
+});
+
+// Upload image
+
+router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
+  const sku = typeof req.params.sku === "string" ? req.params.sku : "";
+
+  if (!sku) {
+    return res.status(400).json({ error: "Invalid sku" });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({
+      error: 'Missing image. Send the image file in the field "image"',
+    });
+  }
+
+  let products;
+
+  try {
+    [products] = await pool.query(
+      "SELECT sku, image_path FROM products WHERE sku = ? LIMIT 1",
+      [sku],
+    );
+  } catch (error) {
+    console.error("MySQL lookup failed:", error);
+
+    return res.status(500).json({
+      error: "Failed to fetch product.",
+    });
+  }
+
+  if (products.length === 0) {
+    return res.status(404).json({
+      error: "Product not found.",
+    });
+  }
+
+  const oldImagePath = products[0].image_path;
+
+  let image;
+
+  try {
+    image = await uploadProductImage(sku, {
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+    });
+  } catch (error) {
+    console.error("Supabase upload failed:", error);
+
+    return res.status(502).json({
+      error: "The image service is not responding. Try again later.",
+    });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `UPDATE products
+         SET image_path = ?, image_url = ?
+         WHERE sku = ?`,
+      [image.path, image.url, sku],
+    );
+
+    if (result.affectedRows === 0) {
+      throw new Error("Could not save image information in MySQL.");
+    }
+  } catch (error) {
+    console.error("MySQL update failed:", error);
+
+    try {
+      await removeProductImage(image.path);
+    } catch (cleanupError) {
+      console.error("Failed to clean up new image:", cleanupError);
+    }
+
+    return res.status(500).json({
+      error: "Failed to save product image.",
+    });
+  }
+
+  if (oldImagePath && oldImagePath !== image.path) {
+    try {
+      await removeProductImage(oldImagePath);
+    } catch (error) {
+      console.error("Failed to remove old image:", error);
+    }
+  }
+
+  return res.status(201).json({
+    path: image.path,
+    url: image.url,
+  });
 });
 
 export default router;
