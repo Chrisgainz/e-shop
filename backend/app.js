@@ -9,6 +9,8 @@ import productRoutes from "./routes/product-routes.js";
 import adminRoutes from "./routes/admin-routes.js";
 import orderRoutes from "./routes/order-routes.js";
 import searchRoutes from "./routes/search-routes.js";
+import checkoutRoutes from "./routes/checkout-routes.js";
+import webhookRoutes from "./routes/webhook-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,16 +19,32 @@ dotenv.config();
 
 const app = express();
 
-app.use(express.json());
 app.use(cors());
+
+app.use((req, res, next) => {
+  console.log("[INCOMING REQUEST]", req.method, req.originalUrl);
+  next();
+});
+
+app.use("/api/stripe/webhook", webhookRoutes);
+app.use(express.json());
+
 
 app.use(express.static(path.join(__dirname, "public")));
 
+app.use("/api/products", (req, res, next) => {
+  console.log("[APP] Products request:", req.method, req.originalUrl);
+  next();
+});
+
 app.use("/api", productRoutes);
+
+
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/checkout", checkoutRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({
