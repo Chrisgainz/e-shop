@@ -2,6 +2,13 @@ import { Router } from "express";
 import { z } from "zod";
 import pool from "../db.js";
 import { createEmbeddedCheckout } from "../integrations/payment-adapter.js";
+import {
+  SHIPPING_METHODS,
+  getShippingLabel,
+  getShippingPrice,
+  postalCodeSchema,
+  verifyServicePoint,
+} from "../integrations/shipping-adapter.js";
 
 const router = Router();
 
@@ -17,11 +24,27 @@ const Cart = z.object({
   customer: z.object({
     name: z.string().min(1),
     email: z.string().email(),
-    address: z.string().min(1),
+    street: z.string().trim().min(1).max(100),
+    streetNumber: z.string().trim().min(1).max(10),
+    postalCode: postalCodeSchema,
+    city: z.string().trim().min(1).max(100),
   }),
+  shipping: z
+    .object({
+      method: z.enum(SHIPPING_METHODS),
+      servicePointId: z
+        .string()
+        .regex(/^\d{1,20}$/)
+        .optional(),
+    })
+    .refine(
+      (shipping) =>
+        shipping.method === "home_delivery" || shipping.servicePointId,
+      { message: "A pickup location is required" },
+    ),
 });
 
-async function createOrder(cart) {
+async function createOrder(cart, servicePoint) {
   const connection = await pool.getConnection();
 
   try {
@@ -57,11 +80,38 @@ async function createOrder(cart) {
       });
     }
 
+    const subtotalOre = items.reduce(
+      (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
+      0,
+    );
+
+    const method = cart.shipping.method;
+    const shippingOre = await getShippingPrice(method, subtotalOre);
+
+    const { customer } = cart;
+    const address = `${customer.street} ${customer.streetNumber}, ${customer.postalCode} ${customer.city}`;
+
     const [result] = await connection.query(
       `INSERT INTO orders
-            (customer_name, customer_email, customer_address, status)
-            VALUES (?, ?, ?, 'pending')`,
-      [cart.customer.name, cart.customer.email, cart.customer.address],
+            (customer_name, customer_email, customer_address,
+             customer_postal_code, customer_city,
+             shipping_method, shipping_cost,
+             service_point_id, service_point_country,
+             service_point_name, service_point_address, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+      [
+        customer.name,
+        customer.email,
+        address,
+        customer.postalCode,
+        customer.city,
+        method,
+        shippingOre / 100,
+        servicePoint?.id ?? null,
+        servicePoint?.country ?? null,
+        servicePoint?.name ?? null,
+        servicePoint?.address ?? null,
+      ],
     );
 
     const orderId = result.insertId;
@@ -77,9 +127,19 @@ async function createOrder(cart) {
 
     await connection.commit();
 
-    console.log("[ORDER] Created (pending):", orderId, items);
+    console.log("[ORDER] Created (pending):", orderId, items, {
+      method,
+      shippingOre,
+    });
 
-    return { orderId, items };
+    return {
+      orderId,
+      items,
+      shipping: {
+        name: `Shipping - ${getShippingLabel(method)}`,
+        amountOre: shippingOre,
+      },
+    };
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -98,10 +158,23 @@ router.post("/embedded", async (req, res) => {
     });
   }
 
+  let servicePoint = null;
+
+  if (cart.data.shipping.method !== "home_delivery") {
+    try {
+      servicePoint = await verifyServicePoint(
+        cart.data.shipping.method,
+        cart.data.shipping.servicePointId,
+      );
+    } catch (error) {
+      return res.status(error.status || 500).json({ error: error.message });
+    }
+  }
+
   let order;
 
   try {
-    order = await createOrder(cart.data);
+    order = await createOrder(cart.data, servicePoint);
   } catch (error) {
     console.error("Could not create order:", error);
 
@@ -111,7 +184,11 @@ router.post("/embedded", async (req, res) => {
   }
 
   try {
-    const checkout = await createEmbeddedCheckout(order.orderId, order.items);
+    const checkout = await createEmbeddedCheckout(
+      order.orderId,
+      order.items,
+      order.shipping,
+    );
 
     if (!checkout.clientSecret) {
       throw new Error("Stripe did not return a client secret");

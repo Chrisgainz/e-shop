@@ -10,6 +10,7 @@ import adminRoutes from "./routes/admin-routes.js";
 import orderRoutes from "./routes/order-routes.js";
 import searchRoutes from "./routes/search-routes.js";
 import checkoutRoutes from "./routes/checkout-routes.js";
+import shippingRoutes from "./routes/shipping-routes.js";
 import webhookRoutes from "./routes/webhook-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -45,6 +46,7 @@ app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);
 app.use("/api/search", searchRoutes);
 app.use("/api/checkout", checkoutRoutes);
+app.use("/api/shipping", shippingRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({

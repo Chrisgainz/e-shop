@@ -12,7 +12,7 @@ const stripe = new Stripe(SECRET_KEY, {
   timeout: 10_000,
 });
 
-export async function createEmbeddedCheckout(orderId, items) {
+export async function createEmbeddedCheckout(orderId, items, shipping = null) {
   const lineItems = items.map((item) => ({
     price_data: {
       currency: "sek",
@@ -23,6 +23,18 @@ export async function createEmbeddedCheckout(orderId, items) {
     },
     quantity: item.quantity,
   }));
+
+  // Stripe rejects zero-amount line items, so free shipping adds no row.
+  if (shipping && shipping.amountOre > 0) {
+    lineItems.push({
+      price_data: {
+        currency: "sek",
+        product_data: { name: shipping.name },
+        unit_amount: shipping.amountOre,
+      },
+      quantity: 1,
+    });
+  }
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
