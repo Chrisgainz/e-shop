@@ -40,7 +40,7 @@ const ProductPage = () => {
   }, []);
 
   if (!product) {
-    return <div>Loading...</div>;
+    return <div>Laddar...</div>;
   }
 
   return (
@@ -53,7 +53,7 @@ const ProductPage = () => {
         <h1>{product.name}</h1>
 
         <p className={styles.price}>
-          Price: ${Number(product.price).toFixed(2)}
+          Pris: {Number(product.price).toFixed(2)} kr
         </p>
 
         <p className={styles.price}>
@@ -61,7 +61,7 @@ const ProductPage = () => {
         </p>
 
         <button className={styles.buyButton} onClick={() => addToCart(product)}>
-          Add to Cart
+          Lägg till
         </button>
       </div>
     </main>

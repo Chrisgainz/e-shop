@@ -217,6 +217,82 @@ router.delete("/admin/products/:id", async (req, res) => {
   }
 });
 
+// Delete all products
+
+router.delete("/admin/products", async (req, res) => {
+  let connection;
+
+  try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+
+    const [products] = await connection.query(`
+      SELECT
+        p.id,
+        p.sku,
+        EXISTS (
+          SELECT 1
+          FROM order_items oi
+          WHERE oi.product_id = p.id
+        ) AS has_orders
+      FROM products p
+    `);
+
+    const removableProducts = products.filter(
+      (product) => Number(product.has_orders) === 0,
+    );
+
+    const productIds = removableProducts.map((product) => product.id);
+
+    if (productIds.length > 0) {
+      await connection.query("DELETE FROM products WHERE id IN (?)", [
+        productIds,
+      ]);
+    }
+
+    await connection.commit();
+
+    let searchIndexUpdated = true;
+
+    try {
+      const objectIDs = products.map((product) =>
+        product.sku ? String(product.sku) : `product-${product.id}`,
+      );
+
+      if (objectIDs.length > 0) {
+        await removeProducts(objectIDs);
+      }
+    } catch (error) {
+      searchIndexUpdated = false;
+      console.error("Failed to clear Algolia products:", error);
+    }
+
+    return res.json({
+      message: "Rensning av katalog klar.",
+      deleted: removableProducts.length,
+      preserved: products.length - removableProducts.length,
+      searchIndexUpdated,
+      ...(!searchIndexUpdated && {
+        warning: "MySQL was updated, but Algolia cleanup failed.",
+      }),
+    });
+  } catch (error) {
+    if (connection) {
+      await connection.rollback();
+    }
+
+    console.error("Failed to delete all products:", error);
+
+    return res.status(500).json({
+      error: "Kunde inte rensa katalog.",
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+});
+
 // Get all orders
 
 router.get("/admin/orders", async (req, res) => {

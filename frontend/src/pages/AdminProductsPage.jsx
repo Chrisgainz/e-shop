@@ -1,51 +1,93 @@
-import React from 'react'
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import api from '../api/axios';
-import styles from './AdminProductsPage.module.css'
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import api from "../api/axios";
+import styles from "./AdminProductsPage.module.css";
 
 const AdminProductsPage = () => {
+  const location = useLocation();
+  const [products, setProducts] = useState([]);
+  const [deleting, setDeleting] = useState(false);
+  const [message, setMessage] = useState("");
 
-    const [products, setProducts] = useState([]);
+  const getProducts = async () => {
+    try {
+      const response = await api.get("/products");
+      setProducts(response.data);
+    } catch (error) {
+      console.error("Kunde inte hämta produkter:", error);
+    }
+  };
 
-    useEffect(() => {
-        const getProducts = async () => {
-            try {
-                const response = await api.get('/products');
-                setProducts(response.data);
-            } catch (error) {
-                console.error("Failed to fetch products:", error);
-            }
-        };
+  useEffect(() => {
+    getProducts();
+  }, []);
 
-        getProducts();
-    }, []);
+  const handleDeleteAll = async () => {
+    const confirmed = window.confirm(
+      "Är du säker på att du vill rensa produktkatalogen? Produkter som ingår i tidigare beställningar kommer att behållas.",
+    );
 
-    return (
-        <main className={styles.adminProductsPage}>
+    if (!confirmed) return;
 
-            <h1>Manage products</h1>
+    setDeleting(true);
+    setMessage("");
 
-            <div className={styles.productList}>
+    try {
+      const response = await api.delete("/admin/products");
+      const result = response.data;
 
-                {products.map((product) => (
-                    <article
-                        className={styles.productCard}
-                        key={product.id}>
-                        <h2>{product.name}</h2>
+      setMessage(
+        `Rensningen är klar! ${result.deleted} produkter har tagits bort och ${result.preserved} har behållits på grund av tidigare beställningar.`,
+      );
 
-                        <p>{product.description}</p>
+      await getProducts();
+    } catch (error) {
+      console.error("Kunde inte rensa produktkatalogen:", error);
+      setMessage("Ett fel uppstod när produktkatalogen skulle rensas.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-                        <p className={styles.price}>Price: ${product.price}</p>
-                        <Link to={`/admin/products/${product.id}`}
-                        className={styles.editButton}>
-                            Edit product
-                        </Link>
-                    </article>
-                ))}
-            </div>
-        </main>
-    )
-}
+  return (
+    <main className={styles.adminProductsPage}>
+      <h1>Hantera produkter</h1>
 
-export default AdminProductsPage
+      {location.state?.warning && (
+        <p className={styles.warning} role="alert">
+          {location.state.warning}
+        </p>
+      )}
+      {message && <p>{message}</p>}
+
+      <button
+        className={styles.deleteAllButton}
+        onClick={handleDeleteAll}
+        disabled={deleting}
+      >
+        {deleting ? "Rensar produktkatalogen..." : "Rensa alla produkter"}
+      </button>
+
+      <div className={styles.productList}>
+        {products.map((product) => (
+          <article className={styles.productCard} key={product.id}>
+            <h2>{product.name}</h2>
+
+            <p>{product.description}</p>
+
+            <p className={styles.price}>Pris: {product.price} kr</p>
+
+            <Link
+              to={`/admin/products/${product.id}`}
+              className={styles.editButton}
+            >
+              Redigera produkt
+            </Link>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+};
+
+export default AdminProductsPage;

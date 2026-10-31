@@ -80,6 +80,12 @@ function AdminProductImportPage() {
         <section className={styles.result}>
           <h2>Import completed: {result.format.toUpperCase()}</h2>
 
+          {result.warning && (
+            <p className={styles.warning} role="alert">
+              {result.warning}
+            </p>
+          )}
+
           <ul className={styles.resultList}>
             <li>
               <span>Products received</span>

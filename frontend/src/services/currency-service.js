@@ -1,6 +1,6 @@
 import api from "../api/axios.js";
 
-export async function getRates(base = "USD") {
+export async function getRates(base = "SEK") {
   const response = await api.get("/currency/rates", {
     params: {
       base,

@@ -1,9 +1,10 @@
 import express from "express";
-import dotenv from "dotenv";
+import "dotenv/config";
 import cors from "cors";
 import path from "path";
 import currencyRoutes from "./routes/currency-routes.js";
 import { fileURLToPath } from "url";
+import { configureSearchIndex } from "./integrations/search-adapter.js";
 
 import productRoutes from "./routes/product-routes.js";
 import adminRoutes from "./routes/admin-routes.js";
@@ -16,7 +17,7 @@ import webhookRoutes from "./routes/webhook-routes.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config();
+const PORT = process.env.PORT || 3000;
 
 const app = express();
 
@@ -30,7 +31,6 @@ app.use((req, res, next) => {
 app.use("/api/stripe/webhook", webhookRoutes);
 app.use(express.json());
 
-
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api/products", (req, res, next) => {
@@ -39,7 +39,6 @@ app.use("/api/products", (req, res, next) => {
 });
 
 app.use("/api", productRoutes);
-
 
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
@@ -70,7 +69,17 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    await configureSearchIndex();
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to configure Algolia search:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
