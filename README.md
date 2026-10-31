@@ -11,6 +11,8 @@ Frågeställning: Fält som jag saknade exempelvis EAN och varianter, hoppade ja
 
 Motivering och svar: Jag valde att lägga till dessa som columner i min databas för enkelhetens skull och för att det var bättre struktur än den jag hade, som var väldigt simpel. Variant används exempelvis ej just nu men det är ju ändå bra att ha den när det ska implementeras.
 
+# SEARCH INTEGRATION LABB 2.
+
 
 
 

@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 import pool from "../db.js";
 import { verifyWebhook } from "../integrations/payment-adapter.js";
+import { indexProducts } from "../integrations/search-adapter.js";
 
 const router = Router();
 
@@ -11,7 +12,7 @@ router.post(
     const signature = req.headers["stripe-signature"];
 
     if (typeof signature !== "string") {
-      return res.status(400).send("Missing Stripe-Signature");
+      return res.status(400).send("Stripe-signatur saknas.");
     }
 
     let event;
@@ -20,7 +21,7 @@ router.post(
       event = verifyWebhook(req.body, signature);
     } catch (error) {
       console.error("Webhook signature verification failed:", error);
-      return res.status(400).send("Invalid signature");
+      return res.status(400).send("Ogiltig stripe-signatur.");
     }
 
     console.log("[WEBHOOK] Event:", event.type, event.id);
@@ -36,10 +37,11 @@ router.post(
 
         if (!orderId) {
           console.error("Webhook session has no order ID");
-          return res.status(400).send("Missing order ID");
+          return res.status(400).send("Order-ID saknas");
         }
 
         const connection = await pool.getConnection();
+        const updatedProductIds = [];
 
         try {
           await connection.beginTransaction();
@@ -81,6 +83,7 @@ router.post(
                   `Insufficient stock for product ${item.product_id}`,
                 );
               }
+              updatedProductIds.push(item.product_id);
             }
           }
 
@@ -89,9 +92,27 @@ router.post(
           await connection.rollback();
           console.error("Could not process paid order:", error);
 
-          return res.status(500).send("Could not process order");
+          return res.status(500).send("Kunde inte behandla ordern.");
         } finally {
           connection.release();
+        }
+
+        if (updatedProductIds.length > 0) {
+          try {
+            const uniqueProductIds = [...new Set(updatedProductIds)];
+            const placeholders = uniqueProductIds.map(() => "?").join(",");
+
+            const [products] = await pool.query(
+              `SELECT id, sku, name, category, price, stock, description, image_url
+       FROM products
+       WHERE id IN (${placeholders})`,
+              uniqueProductIds,
+            );
+
+            await indexProducts(products);
+          } catch (error) {
+            console.error("[WEBHOOK] Could not update Algolia index:", error);
+          }
         }
 
         console.log("[WEBHOOK] Order paid:", orderId);

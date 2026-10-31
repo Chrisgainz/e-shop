@@ -4,6 +4,12 @@ import { useParams } from 'react-router-dom';
 import api from '../api/axios';
 import styles from './AdminOrderDetailsPage.module.css'
 
+const SHIPPING_LABELS = {
+  home_delivery: 'Home delivery',
+  service_point: 'Service point',
+  parcel_locker: 'Parcel locker',
+};
+
 const AdminOrderDetailsPage = () => {
 
   const { id } = useParams();
@@ -55,6 +61,24 @@ const AdminOrderDetailsPage = () => {
         <p>
           <strong>Address:</strong> {order.order.customer_address}
         </p>
+
+        <p>
+          <strong>Shipping method:</strong>{' '}
+          {SHIPPING_LABELS[order.order.shipping_method] ?? '-'}
+        </p>
+
+        <p>
+          <strong>Shipping cost:</strong>{' '}
+          {Number(order.order.shipping_cost ?? 0).toFixed(2)} SEK
+        </p>
+
+        {order.order.service_point_id && (
+          <p>
+            <strong>Pickup location:</strong> {order.order.service_point_name},{' '}
+            {order.order.service_point_address} (ID {order.order.service_point_id},{' '}
+            {order.order.service_point_country})
+          </p>
+        )}
 
         <h2>Items:</h2>
 
