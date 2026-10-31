@@ -63,12 +63,12 @@ router.post("/admin/products", async (req, res) => {
         ? {}
         : {
             warning:
-              "Product was saved, but the search index could not be updated.",
+              "Produkten sparades, men sökindexet kunde inte uppdateras.",
           }),
     });
   } catch (error) {
     console.error("Error adding product:", error);
-    res.status(500).json({ error: "Failed to add product" });
+    res.status(500).json({ error: "Kunde inte lägga till produkten." });
   }
 });
 
@@ -99,7 +99,7 @@ router.put("/admin/products/:id", async (req, res) => {
       ]);
 
       if (rows.length === 0) {
-        return res.status(404).json({ error: "Product not found" });
+        return res.status(404).json({ error: "Produkten hittades inte" });
       }
     }
 
@@ -117,18 +117,18 @@ router.put("/admin/products/:id", async (req, res) => {
     }
 
     res.json({
-      message: "Product updated",
+      message: "Produkten uppdaterades",
       searchIndexUpdated,
       ...(searchIndexUpdated
         ? {}
         : {
             warning:
-              "Product was updated, but the search index could not be updated.",
+              "Produkten uppdaterades, men sökindexet kunde inte uppdateras.",
           }),
     });
   } catch (error) {
     console.error("Error updating product:", error);
-    res.status(500).json({ error: "Failed to update product" });
+    res.status(500).json({ error: "Kunde inte uppdatera produkten." });
   }
 });
 
@@ -143,13 +143,13 @@ router.delete("/admin/products/:sku/image", async (req, res) => {
     );
 
     if (products.length === 0) {
-      return res.status(404).json({ error: "Product not found." });
+      return res.status(404).json({ error: "Produkten hittades inte." });
     }
 
     const imagePath = products[0].image_path;
 
     if (!imagePath) {
-      return res.status(404).json({ error: "Product has no image." });
+      return res.status(404).json({ error: "Produkten saknar bild." });
     }
 
     await removeProductImage(imagePath);
@@ -161,11 +161,11 @@ router.delete("/admin/products/:sku/image", async (req, res) => {
       [sku],
     );
 
-    return res.json({ message: "Product image deleted." });
+    return res.json({ message: "Produktbilden har tagits bort." });
   } catch (error) {
     console.error("Failed to delete product image:", error);
     return res.status(500).json({
-      error: "Failed to delete product image.",
+      error: "Kunde inte ta bort produktbilden.",
     });
   }
 });
@@ -179,7 +179,7 @@ router.delete("/admin/products/:id", async (req, res) => {
     ]);
 
     if (rows.length === 0) {
-      return res.status(404).json({ error: "Product not found" });
+      return res.status(404).json({ error: "Produkten hittades inte" });
     }
 
     const product = rows[0];
@@ -202,18 +202,18 @@ router.delete("/admin/products/:id", async (req, res) => {
     }
 
     res.json({
-      message: "Product deleted",
+      message: "Produkten har tagits bort",
       searchIndexUpdated,
       ...(searchIndexUpdated
         ? {}
         : {
             warning:
-              "Product was deleted, but the search index could not be updated.",
+              "Produkten har tagits bort, men sökindexet kunde inte uppdateras.",
           }),
     });
   } catch (error) {
     console.error("Error deleting product:", error);
-    res.status(500).json({ error: "Failed to delete product" });
+    res.status(500).json({ error: "Kunde inte ta bort produkten." });
   }
 });
 
@@ -226,7 +226,7 @@ router.get("/admin/orders", async (req, res) => {
     res.json(rows);
   } catch (error) {
     console.error("Error fetching orders:", error);
-    res.status(500).json({ error: "Failed to fetch orders" });
+    res.status(500).json({ error: "Kunde inte hämta beställningarna." });
   }
 });
 
@@ -241,7 +241,7 @@ router.get("/admin/orders/:id", async (req, res) => {
     ]);
 
     if (orders.length === 0) {
-      return res.status(404).json({ error: "Order not found" });
+      return res.status(404).json({ error: "Beställningen hittades inte." });
     }
 
     const [items] = await pool.query(
@@ -255,7 +255,7 @@ router.get("/admin/orders/:id", async (req, res) => {
     res.json({ order: orders[0], items });
   } catch (error) {
     console.error("Error fetching order:", error);
-    res.status(500).json({ error: "Failed to fetch order" });
+    res.status(500).json({ error: "Kunde inte hämta beställningen." });
   }
 });
 
@@ -270,7 +270,7 @@ router.post("/admin/products/import/:format", async (req, res) => {
 
     if (!["csv", "xml"].includes(format)) {
       return res.status(400).json({
-        error: "Format must be csv or xml.",
+        error: "Formatet måste vara csv eller xml.",
       });
     }
 
@@ -283,9 +283,20 @@ router.post("/admin/products/import/:format", async (req, res) => {
       const result = importedProductSchema.safeParse(productCandidate);
 
       if (!result.success) {
+        const reasons = result.error.issues.map((issue) => {
+          if (
+            issue.path.includes("price") &&
+            Number.isNaN(productCandidate.price)
+          ) {
+            return `Ogiltigt pris: leverantören angav "${productCandidate.priceRaw}"`;
+          }
+
+          return issue.message;
+        });
+
         skippedProducts.push({
           sku: productCandidate.sku ?? null,
-          reasons: result.error.issues.map((issue) => issue.message),
+          reasons,
         });
 
         continue;
@@ -317,7 +328,7 @@ router.post("/admin/products/import/:format", async (req, res) => {
       if (supplierUpdatedAt && Number.isNaN(supplierUpdatedAt.getTime())) {
         skippedProducts.push({
           sku: product.sku,
-          reasons: ["Invalid update date"],
+          reasons: ["Ogiltigt uppdateringsdatum"],
         });
 
         continue;
@@ -407,7 +418,7 @@ router.post("/admin/products/import/:format", async (req, res) => {
         ? {}
         : {
             warning:
-              "Products were imported, but the search index could not be updated.",
+              "Produkterna importerades, men sökindexet kunde inte uppdateras.",
           }),
     });
   } catch (error) {
@@ -418,7 +429,7 @@ router.post("/admin/products/import/:format", async (req, res) => {
     console.error("Supplier import failed:", error);
 
     res.status(500).json({
-      error: "Failed to import supplier catalogue.",
+      error: "Kunde inte importera leverantörskatalogen.",
     });
   } finally {
     if (connection) {
@@ -433,12 +444,12 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
   const sku = typeof req.params.sku === "string" ? req.params.sku : "";
 
   if (!sku) {
-    return res.status(400).json({ error: "Invalid sku" });
+    return res.status(400).json({ error: "Ogiltig sku" });
   }
 
   if (!req.file) {
     return res.status(400).json({
-      error: 'Missing image. Send the image file in the field "image"',
+      error: 'Ingen bild bifogad. Skicka bildfilen i fältet "image"',
     });
   }
 
@@ -453,13 +464,13 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
     console.error("MySQL lookup failed:", error);
 
     return res.status(500).json({
-      error: "Failed to fetch product.",
+      error: "Kunde inte hämta produkten.",
     });
   }
 
   if (products.length === 0) {
     return res.status(404).json({
-      error: "Product not found.",
+      error: "Produkten hittades inte.",
     });
   }
 
@@ -476,7 +487,7 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
     console.error("Supabase upload failed:", error);
 
     return res.status(502).json({
-      error: "The image service is not responding. Try again later.",
+      error: "Bildtjänsten svarar inte. Försök igen senare.",
     });
   }
 
@@ -501,7 +512,7 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
     }
 
     return res.status(500).json({
-      error: "Failed to save product image.",
+      error: "Kunde inte spara produktbilden.",
     });
   }
 

@@ -41,6 +41,7 @@ function parseCsvCatalog(buffer) {
     name: row.benamning?.trim() || "",
     category: row.kategori?.trim() || "",
     price: parseDecimal(row.pris),
+    priceRaw: row.pris?.trim() || "",
     stock:
       row.lagersaldo?.trim() === "" || row.lagersaldo == null
         ? 0
@@ -58,12 +59,12 @@ function parseCsvCatalog(buffer) {
 function parseXmlCatalog(buffer) {
   const text = new TextDecoder("utf-8").decode(buffer);
 
- const validation = SyntaxValidator.validate(text);
+  const validation = SyntaxValidator.validate(text);
 
-if (validation !== true) {
-  console.error("XML validation error:", validation);
-  throw new Error("The XML catalogue is not valid.");
-}
+  if (validation !== true) {
+    console.error("XML validation error:", validation);
+    throw new Error("The XML catalogue is not valid.");
+  }
 
   const parser = new XMLParser({
     ignoreAttributes: false,
@@ -88,6 +89,7 @@ if (validation !== true) {
       name: String(row.benamning ?? "").trim(),
       category: String(row.kategori ?? "").trim(),
       price: parseDecimal(getXmlText(row.pris)),
+      priceRaw: String(getXmlText(row.pris) ?? "").trim(),
       stock:
         String(row.lagersaldo ?? "").trim() === "" ? 0 : Number(row.lagersaldo),
       variants: (Array.isArray(variants) ? variants : [variants])
