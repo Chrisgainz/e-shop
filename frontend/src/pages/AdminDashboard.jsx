@@ -10,10 +10,10 @@ const AdminDashboard = () => {
 
       <nav className={styles.adminNav}>
 
-        <Link to="/admin/products">Manage Products</Link>
-        <Link to="/admin/orders">Manage Orders</Link>
-        <Link to="/admin/products/new"> Add Product</Link>
-        <Link to="/admin/products/import">Import Products</Link>
+        <Link to="/admin/products">Hantera produkter</Link>
+        <Link to="/admin/orders">Hantera ordrar</Link>
+        <Link to="/admin/products/new"> Lägg till produkt</Link>
+        <Link to="/admin/products/import">Importera produkter</Link>
 
       </nav>
       

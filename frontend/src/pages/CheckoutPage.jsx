@@ -15,8 +15,14 @@ const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
 const POINT_METHODS = ["service_point", "parcel_locker"];
 
 const POINT_HEADINGS = {
-  service_point: "Service points",
-  parcel_locker: "Parcel lockers",
+  service_point: "Ombud",
+  parcel_locker: "Paketskåp",
+};
+
+const METHOD_LABELS = {
+  home_delivery: "Hemleverans",
+  service_point: "Ombud",
+  parcel_locker: "Paketskåp",
 };
 
 const formatDate = (isoDate) => {
@@ -29,7 +35,7 @@ const formatDate = (isoDate) => {
   });
 };
 
-const formatPrice = (price) => (price === 0 ? "Free" : `${price} SEK`);
+const formatPrice = (price) => (price === 0 ? "Gratis" : `${price} kr`);
 
 const estimateKey = (method, servicePointId) =>
   method === "home_delivery" ? method : `${method}:${servicePointId}`;
@@ -117,7 +123,7 @@ const CheckoutPage = () => {
     if (optionsResult.status === "rejected") {
       setErrorMessage(
         optionsResult.reason.response?.data?.error ||
-          "Could not load delivery options. Please try again.",
+          "Kunde inte ladda leveransalternativ. Försök igen.",
       );
       return;
     }
@@ -193,7 +199,7 @@ const CheckoutPage = () => {
     } catch (error) {
       setErrorMessage(
         error.response?.data?.error ||
-          "Could not start payment. Please try again.",
+          "Kunde inte starta betalningen. Försök igen.",
       );
 
       throw error;
@@ -203,7 +209,7 @@ const CheckoutPage = () => {
   const renderEstimate = (key) =>
     estimates[key] ? (
       <span className={styles.estimate}>
-        Estimated delivery: {formatDate(estimates[key])}
+        Beräknad leverans: {formatDate(estimates[key])}
       </span>
     ) : null;
 
@@ -224,34 +230,34 @@ const CheckoutPage = () => {
 
   return (
     <main className={styles.checkoutPage}>
-      <h1>Checkout</h1>
+      <h1>Kassa</h1>
 
       {step === "address" && (
         <form className={styles.checkoutForm} onSubmit={handleSubmit}>
-          {field("name", "Name:")}
-          {field("email", "Email:", "email")}
-          {field("street", "Street:")}
-          {field("streetNumber", "Street number:")}
-          {field("postalCode", "Postal code:", "text", {
+          {field("name", "Namn:")}
+          {field("email", "E-post:", "email")}
+          {field("street", "Gata:")}
+          {field("streetNumber", "Gatunummer:")}
+          {field("postalCode", "Postnummer:", "text", {
             pattern: "\\d{3}\\s?\\d{2}",
             inputMode: "numeric",
-            title: "Five digits, for example 603 82",
+            title: "Fem siffror, till exempel 603 82",
           })}
-          {field("city", "City:")}
+          {field("city", "Ort:")}
 
           {errorMessage && <p role="alert">{errorMessage}</p>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Loading..." : "Continue"}
+            {loading ? "Laddar..." : "Fortsätt"}
           </button>
         </form>
       )}
 
       {step === "shipping" && options && (
         <div className={styles.shippingStep}>
-          <h2>Delivery</h2>
+          <h2>Leverans</h2>
 
-          {options.methods.map(({ method, label, price }) => (
+          {options.methods.map(({ method, price }) => (
             <div key={method} className={styles.methodBlock}>
               <label className={styles.methodOption}>
                 <input
@@ -260,60 +266,60 @@ const CheckoutPage = () => {
                   checked={selection.method === method}
                   onChange={() => selectMethod(method)}
                 />
-                <span>{label}</span>
+                <span>{METHOD_LABELS[method]}</span>
                 <span className={styles.price}>{formatPrice(price)}</span>
               </label>
 
               {method === "home_delivery" && renderEstimate("home_delivery")}
 
-              {POINT_METHODS.includes(method) && selection.method === method && (
-                <div className={styles.pointList}>
-                  <h3>{POINT_HEADINGS[method]}</h3>
+              {POINT_METHODS.includes(method) &&
+                selection.method === method && (
+                  <div className={styles.pointList}>
+                    <h3>{POINT_HEADINGS[method]}</h3>
 
-                  {points[method] === null && (
-                    <p className={styles.note}>
-                      Pickup locations are not available right now. Choose home
-                      delivery or try again later.
-                    </p>
-                  )}
+                    {points[method] === null && (
+                      <p className={styles.note}>
+                        Upphämtningställen är ej tillgängliga för tillfället.
+                      </p>
+                    )}
 
-                  {points[method]?.length === 0 && (
-                    <p className={styles.note}>
-                      No locations found near your address.
-                    </p>
-                  )}
+                    {points[method]?.length === 0 && (
+                      <p className={styles.note}>
+                        Inga upphämtningsställen hittades nära din adress.
+                      </p>
+                    )}
 
-                  {points[method]?.map((point) => (
-                    <label key={point.id} className={styles.pointOption}>
-                      <input
-                        type="radio"
-                        name="servicePoint"
-                        checked={selection.servicePointId === point.id}
-                        onChange={() => selectPoint(method, point.id)}
-                      />
-                      <span>
-                        <strong>{point.name}</strong>
-                        <br />
-                        {point.address}
-                        {point.distanceMeters !== null &&
-                          ` (${point.distanceMeters} m)`}
-                        <br />
-                        {renderEstimate(estimateKey(method, point.id))}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
+                    {points[method]?.map((point) => (
+                      <label key={point.id} className={styles.pointOption}>
+                        <input
+                          type="radio"
+                          name="servicePoint"
+                          checked={selection.servicePointId === point.id}
+                          onChange={() => selectPoint(method, point.id)}
+                        />
+                        <span>
+                          <strong>{point.name}</strong>
+                          <br />
+                          {point.address}
+                          {point.distanceMeters !== null &&
+                            ` (${point.distanceMeters} m)`}
+                          <br />
+                          {renderEstimate(estimateKey(method, point.id))}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
             </div>
           ))}
 
           <p className={styles.summary}>
-            Items: {options.subtotal} SEK
+            Varor: {options.subtotal} kr
             <br />
-            Shipping: {selectedMethod ? formatPrice(selectedMethod.price) : "-"}
+            Frakt: {selectedMethod ? formatPrice(selectedMethod.price) : "-"}
             <br />
             <strong>
-              Total: {options.subtotal + (selectedMethod?.price ?? 0)} SEK
+              Totalt: {options.subtotal + (selectedMethod?.price ?? 0)} kr
             </strong>
           </p>
 
@@ -323,7 +329,7 @@ const CheckoutPage = () => {
               className={styles.secondaryButton}
               onClick={() => setStep("address")}
             >
-              Change address
+              Ändra adress
             </button>
 
             <button
@@ -332,7 +338,7 @@ const CheckoutPage = () => {
               disabled={!selectionValid}
               onClick={handleContinue}
             >
-              Continue to payment
+              Till betalning
             </button>
           </div>
         </div>
@@ -340,8 +346,6 @@ const CheckoutPage = () => {
 
       {step === "payment" && (
         <div>
-          <h2>Payment</h2>
-
           {errorMessage && <p role="alert">{errorMessage}</p>}
 
           <EmbeddedCheckoutProvider

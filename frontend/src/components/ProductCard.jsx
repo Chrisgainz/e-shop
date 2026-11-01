@@ -30,15 +30,16 @@ const ProductCard = ({ product, eurRate }) => {
           <p>
             EUR:{" "}
             {eurRate
-              ? (Number(product.price) * eurRate).toFixed(2) + " €"
+              ? (Number(product.price) * eurRate).toFixed(2) 
               : "..."}
           </p>
 
           <button
             className={styles.buyButton}
             onClick={() => addToCart(product)}
+            disabled={Number(product.stock) <= 0}
           >
-            Köp
+            {Number(product.stock) <= 0 ? "Slut" : "Köp"}
           </button>
         </div>
       </div>

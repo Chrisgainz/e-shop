@@ -39,6 +39,7 @@ export async function createEmbeddedCheckout(orderId, items, shipping = null) {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     ui_mode: "embedded_page",
+    locale: "sv",
     line_items: lineItems,
     client_reference_id: String(orderId),
     return_url: `${CLIENT_URL}/return?session_id={CHECKOUT_SESSION_ID}`,

@@ -2,6 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import api from "../api/axios";
 import { CartContext } from "../context/CartContext";
+import styles from "./ReturnPage.module.css";
 
 const ReturnPage = () => {
   const { clearCart } = useContext(CartContext);
@@ -30,7 +31,7 @@ const ReturnPage = () => {
         }
       } catch (error) {
         console.error("Could not check order status:", error);
-        setErrorMessage("We could not check your payment status right now.");
+        setErrorMessage("Kunde inte kontrollera betalstatusen.");
         setStatus("error");
       }
     };
@@ -39,25 +40,26 @@ const ReturnPage = () => {
   }, [searchParams, clearCart]);
 
   return (
-    <main>
-      <h1>Order status</h1>
+    <main className={styles.page}>
+      
 
-      {status === "checking" && <p>Checking your payment...</p>}
+      {status === "checking" && <p>Kontrollerar din betalning...</p>}
       {status === "pending" && (
         <p>
-          Your payment is still being processed. Please check again shortly.
+          Din betalning behandlas fortfarande. Vänligen kontrollera igen om en
+          stund.
         </p>
       )}
       {status === "paid" && (
         <>
-          <p>Thank you! Your payment has been confirmed.</p>
-          <Link to="/">Continue shopping</Link>
+          <p>Tack! Din betalning har bekräftats.</p>
+          <Link to="/">Fortsätt handla</Link>
         </>
       )}
       {status === "cancelled" && (
-        <p>This checkout session has expired or been cancelled.</p>
+        <p>Denna kassa-session har gått ut eller avbrutits.</p>
       )}
-      {status === "missing" && <p>No checkout session was provided.</p>}
+      {status === "missing" && <p>Ingen kassa-session angavs.</p>}
       {status === "error" && <p role="alert">{errorMessage}</p>}
     </main>
   );

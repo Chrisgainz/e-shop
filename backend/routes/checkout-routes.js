@@ -45,6 +45,23 @@ const Cart = z.object({
 });
 
 async function createOrder(cart, servicePoint) {
+  // Slå ihop produkter med samma SKU
+  const combinedItems = new Map();
+
+  for (const item of cart.items) {
+    const currentQuantity = combinedItems.get(item.sku) || 0;
+    const newQuantity = currentQuantity + item.quantity;
+
+    if (newQuantity > 99) {
+      throw Object.assign(
+        new Error(`Maximum quantity exceeded for ${item.sku}`),
+        { status: 400 },
+      );
+    }
+
+    combinedItems.set(item.sku, newQuantity);
+  }
+
   const connection = await pool.getConnection();
 
   try {
@@ -52,21 +69,22 @@ async function createOrder(cart, servicePoint) {
 
     const items = [];
 
-    for (const item of cart.items) {
+    // Hämta varje unik produkt från databasen
+    for (const [sku, quantity] of combinedItems) {
       const [products] = await connection.query(
         "SELECT id, name, price, sku, stock FROM products WHERE sku = ? FOR UPDATE",
-        [item.sku],
+        [sku],
       );
 
       if (products.length === 0) {
-        throw Object.assign(new Error(`Product not found: ${item.sku}`), {
+        throw Object.assign(new Error(`Product not found: ${sku}`), {
           status: 400,
         });
       }
 
       const product = products[0];
 
-      if (product.stock < item.quantity) {
+      if (product.stock < quantity) {
         throw Object.assign(new Error(`Not enough stock for ${product.name}`), {
           status: 400,
         });
@@ -76,7 +94,7 @@ async function createOrder(cart, servicePoint) {
         id: product.id,
         name: product.name,
         price: Number(product.price),
-        quantity: item.quantity,
+        quantity,
       });
     }
 

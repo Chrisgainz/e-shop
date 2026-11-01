@@ -33,7 +33,7 @@ const Header = () => {
 
           <input
             type="search"
-            placeholder="Search products..."
+            placeholder="Sök produkter..."
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             aria-label="Search products"
@@ -43,7 +43,7 @@ const Header = () => {
         <Navbar />
 
         <Link to="/cart" className={styles.cart}>
-          Cart 🛒
+          Varukorg 🛒
         </Link>
       </div>
     </header>
