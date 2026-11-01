@@ -1,7 +1,7 @@
 import React from "react";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import api, { API_URL } from "../api/axios";
+import api from "../api/axios";
 import styles from "./AdminProductDetailsPage.module.css";
 
 const AdminProductDetailsPage = () => {
@@ -9,12 +9,15 @@ const AdminProductDetailsPage = () => {
   const navigate = useNavigate();
 
   const [warning, setWarning] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imageMessage, setImageMessage] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [updating, setUpdating] = useState(false);
 
   const [product, setProduct] = useState({
     name: "",
     description: "",
     price: "",
-    image: "",
     stock: 0,
   });
 
@@ -25,18 +28,62 @@ const AdminProductDetailsPage = () => {
     });
   };
 
+  const handleImageUpload = async () => {
+    if (!imageFile) {
+      setImageMessage("Välj en bild först.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", imageFile);
+
+    try {
+      setUploading(true);
+      setImageMessage("");
+
+      const uploadResponse = await api.post(
+        `/admin/products/${product.sku}/image`,
+        formData,
+        { timeout: 60000 },
+      );
+
+      const response = await api.get(`/products/${id}`);
+      setProduct(response.data);
+      setImageFile(null);
+
+      if (uploadResponse.data.warning) {
+        setImageMessage(uploadResponse.data.warning);
+      } else {
+        setImageMessage("Bilden har laddats upp!");
+      }
+    } catch (error) {
+      console.error("Image upload failed:", error);
+
+      setImageMessage(
+        error.response?.data?.error ||
+          error.response?.data?.message ||
+          "Kunde inte ladda upp bilden.",
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+      setUpdating(true);
+
       const response = await api.put(`/admin/products/${id}`, product);
-      if (!response.data.searchIndexUpdated) {
-        setWarning(response.data.warning);
-        return;
-      }
-      navigate("/admin/products");
+
+      navigate("/admin/products", {
+        state: { warning: response.data.warning || "" },
+      });
     } catch (error) {
       console.error("Failed to update product:", error);
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -68,19 +115,21 @@ const AdminProductDetailsPage = () => {
 
   return (
     <main className={styles.adminProductDetailsPage}>
-      <h1>Edit product</h1>
+      <h1>Redigera produkt</h1>
 
       {warning && <p className={styles.warning}>{warning}</p>}
 
-      <img
-        className={styles.productImage}
-        src={`${API_URL}/${product.image}`}
-        alt={product.name}
-      />
+      {product.image_url && (
+        <img
+          className={styles.productImage}
+          src={product.image_url}
+          alt={product.name}
+        />
+      )}
 
       <form className={styles.productForm} onSubmit={handleSubmit}>
         <div className={styles.inputGroup}>
-          <label>Name</label>
+          <label>Produktnamn</label>
           <input
             type="text"
             name="name"
@@ -91,7 +140,7 @@ const AdminProductDetailsPage = () => {
         </div>
 
         <div className={styles.inputGroup}>
-          <label>Description</label>
+          <label>Produktbeskrivning</label>
           <textarea
             name="description"
             value={product.description}
@@ -101,7 +150,7 @@ const AdminProductDetailsPage = () => {
         </div>
 
         <div className={styles.inputGroup}>
-          <label>Price</label>
+          <label>Pris</label>
           <input
             type="number"
             name="price"
@@ -112,7 +161,7 @@ const AdminProductDetailsPage = () => {
         </div>
 
         <div className={styles.inputGroup}>
-          <label>Stock</label>
+          <label>Lagersaldo</label>
           <input
             type="number"
             name="stock"
@@ -124,25 +173,39 @@ const AdminProductDetailsPage = () => {
         </div>
 
         <div className={styles.inputGroup}>
-          <label>Img URL</label>
+          <label>Produktbild (JPEG eller PNG)</label>
+
           <input
-            type="text"
-            name="image"
-            value={product.image}
-            onChange={handleChange}
-            required
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={(e) => setImageFile(e.target.files[0])}
           />
+
+          <button
+            type="button"
+            className={styles.submitButton}
+            onClick={handleImageUpload}
+            disabled={!imageFile || uploading}
+          >
+            {uploading ? "Laddar upp..." : "Ladda upp bild"}
+          </button>
+
+          {imageMessage && <p className={styles.warning}>{imageMessage}</p>}
         </div>
 
-        <button className={styles.submitButton} type="submit">
-          Update Product
+        <button
+          className={styles.submitButton}
+          type="submit"
+          disabled={updating}
+        >
+          {updating ? "Uppdaterar..." : "Uppdatera produkt"}
         </button>
         <button
           className={styles.deleteButton}
           type="button"
           onClick={handleDelete}
         >
-          Delete Product
+          Radera produkt
         </button>
       </form>
     </main>

@@ -6,7 +6,7 @@ import { CartContext } from "../context/CartContext";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import styles from "./ProductPage.module.css";
-import api, { API_URL } from "../api/axios";
+import api from "../api/axios";
 import { getRates } from "../services/currency-service.js";
 
 const ProductPage = () => {
@@ -46,7 +46,7 @@ const ProductPage = () => {
   return (
     <main className={styles.productPage}>
       <div className={styles.productImage}>
-        <img src={`${API_URL}/${product.image}`} alt={product.name} />
+        <img src={product.image_url} alt={product.name} />
       </div>
 
       <div className={styles.productInfo}>

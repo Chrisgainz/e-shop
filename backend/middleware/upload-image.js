@@ -17,27 +17,27 @@ export function receiveImage(req, res, next) {
     if (err instanceof multer.MulterError) {
       const message =
         err.code === "LIMIT_FILE_SIZE"
-          ? "The image is too large. Maximum size is 4 MB."
-          : 'Could not read the image. Send one file in the field "image".';
+          ? "Bilden är för stor. Maxstorlek är 4 MB."
+          : 'Kunde inte läsa bilden. Skicka en fil i fältet "image".';
 
       return res.status(400).json({ error: message });
     }
 
     if (err) {
       return res.status(400).json({
-        error: "Could not read the uploaded file.",
+        error: "Kunde inte läsa den uppladdade filen.",
       });
     }
 
     if (!req.file) {
       return res.status(400).json({
-        error: 'Missing image. Send a file in the field "image".',
+        error: 'Ingen bild skickad. Skicka en fil i fältet "image".',
       });
     }
 
     if (!ALLOWED_TYPES.includes(req.file.mimetype)) {
       return res.status(400).json({
-        error: "Only JPEG and PNG images are supported.",
+        error: "Endast JPEG- och PNG-bilder stöds.",
       });
     }
 

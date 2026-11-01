@@ -24,7 +24,7 @@ export async function createEmbeddedCheckout(orderId, items, shipping = null) {
     quantity: item.quantity,
   }));
 
-  // Stripe rejects zero-amount line items, so free shipping adds no row.
+
   if (shipping && shipping.amountOre > 0) {
     lineItems.push({
       price_data: {

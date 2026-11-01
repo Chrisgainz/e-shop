@@ -3,7 +3,6 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
 import styles from "./ProductCard.module.css";
-import { API_URL } from "../api/axios";
 
 const ProductCard = ({ product, eurRate }) => {
   const { addToCart } = useContext(CartContext);
@@ -12,7 +11,7 @@ const ProductCard = ({ product, eurRate }) => {
       <Link to={`/products/${product.id}`} className={styles.imageLink}>
         <img
           className={styles.image}
-          src={`${API_URL}/${product.image}`}
+          src={product.image_url}
           alt={product.name}
         />
       </Link>
@@ -29,9 +28,7 @@ const ProductCard = ({ product, eurRate }) => {
 
           <p>
             EUR:{" "}
-            {eurRate
-              ? (Number(product.price) * eurRate).toFixed(2) 
-              : "..."}
+            {eurRate ? (Number(product.price) * eurRate).toFixed(2) : "..."}
           </p>
 
           <button

@@ -250,10 +250,10 @@ async function getServicePointById(servicePointId) {
     throw error;
   }
 
-  return (
-    ServicePointsResponse.parse(body).servicePointInformationResponse
-      .servicePoints[0] ?? null
-  );
+  const point = ServicePointsResponse.parse(body)
+    .servicePointInformationResponse.servicePoints[0];
+
+  return point ? { ...point, requestedId: servicePointId } : null;
 }
 
 export async function verifyServicePoint(method, servicePointId) {

@@ -45,7 +45,6 @@ const Cart = z.object({
 });
 
 async function createOrder(cart, servicePoint) {
-  // Slå ihop produkter med samma SKU
   const combinedItems = new Map();
 
   for (const item of cart.items) {
@@ -69,7 +68,6 @@ async function createOrder(cart, servicePoint) {
 
     const items = [];
 
-    // Hämta varje unik produkt från databasen
     for (const [sku, quantity] of combinedItems) {
       const [products] = await connection.query(
         "SELECT id, name, price, sku, stock FROM products WHERE sku = ? FOR UPDATE",

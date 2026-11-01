@@ -5,7 +5,9 @@ const router = express.Router();
 
 router.get("/products", async (req, res) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM products WHERE stock > 0");
+    const [rows] = await pool.query(
+      "SELECT * FROM products WHERE sku IS NOT NULL AND sku != ''",
+    );
     res.json(rows);
   } catch (error) {
     console.error("Error querying database:", error);
@@ -15,13 +17,14 @@ router.get("/products", async (req, res) => {
 
 router.get("/products/:id", async (req, res) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM products WHERE id = ?", [
-      req.params.id,
-    ]);
+    const [rows] = await pool.query(
+      "SELECT * FROM products WHERE id = ? AND sku IS NOT NULL AND sku != ''",
+      [req.params.id],
+    );
 
     if (rows.length === 0) {
       return res.status(404).json({
-        message: "Product not found",
+        message: "Produkt hittades inte",
       });
     }
 
@@ -30,7 +33,7 @@ router.get("/products/:id", async (req, res) => {
     console.error("Error fetching product:", error);
 
     res.status(500).json({
-      message: "Failed to get product",
+      message: "Kunde inte hämta produkten",
     });
   }
 });

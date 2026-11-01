@@ -73,7 +73,15 @@ const AdminProductsPage = () => {
           <article className={styles.productCard} key={product.id}>
             <h2>{product.name}</h2>
 
-            <p>{product.description}</p>
+            {product.image_url ? (
+              <img
+                className={styles.productImage}
+                src={product.image_url}
+                alt={product.name}
+              />
+            ) : (
+              <div className={styles.productImage}></div>
+            )}
 
             <p className={styles.price}>Pris: {product.price} kr</p>
 
