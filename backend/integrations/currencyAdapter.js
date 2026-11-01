@@ -14,7 +14,16 @@ const FrankfurterRates = z.object({
   rates: z.record(z.string(), z.number().positive()),
 });
 
+const CurrencyCode = z.string().regex(/^[A-Z]{3}$/);
+
 export async function getRates(base = "SEK", symbols = ["SEK", "EUR", "USD"]) {
+  const parsedBase = CurrencyCode.safeParse(base);
+
+  if (!parsedBase.success) {
+    const error = new Error("Invalid base currency code");
+    error.status = 400;
+    throw error;
+  }
   const cacheKey = `${base}:${symbols.join(",")}`;
 
   const cached = cache.get(cacheKey);

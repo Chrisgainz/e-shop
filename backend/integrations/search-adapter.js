@@ -1,4 +1,5 @@
 import { algoliasearch } from "algoliasearch";
+import { algoliaProductSchema } from "../schemas/search-schemas.js";
 
 const APP_ID = process.env.ALGOLIA_APP_ID ?? "";
 const ADMIN_KEY = process.env.ALGOLIA_ADMIN_KEY ?? "";
@@ -7,6 +8,14 @@ const INDEX_NAME = process.env.ALGOLIA_INDEX ?? "products";
 
 const adminClient = algoliasearch(APP_ID, ADMIN_KEY);
 const searchClient = algoliasearch(APP_ID, SEARCH_KEY);
+
+const ALGOLIA_TIMEOUTS = {
+  timeouts: {
+    connect: 2000,
+    read: 5000,
+    write: 30000,
+  },
+};
 
 const sortIndexes = {
   relevance: INDEX_NAME,
@@ -22,13 +31,16 @@ export async function configureSearchIndex() {
     `${INDEX_NAME}_name_asc`,
   ];
 
-  await adminClient.setSettings({
-    indexName: INDEX_NAME,
-    indexSettings: {
-      attributesForFaceting: ["category", "stock"],
-      replicas,
+  await adminClient.setSettings(
+    {
+      indexName: INDEX_NAME,
+      indexSettings: {
+        attributesForFaceting: ["category", "stock"],
+        replicas,
+      },
     },
-  });
+    ALGOLIA_TIMEOUTS,
+  );
 
   const ranking = [
     "typo",
@@ -41,20 +53,29 @@ export async function configureSearchIndex() {
     "custom",
   ];
 
-  await adminClient.setSettings({
-    indexName: replicas[0],
-    indexSettings: { ranking: ["asc(price)", ...ranking] },
-  });
+  await adminClient.setSettings(
+    {
+      indexName: replicas[0],
+      indexSettings: { ranking: ["asc(price)", ...ranking] },
+    },
+    ALGOLIA_TIMEOUTS,
+  );
 
-  await adminClient.setSettings({
-    indexName: replicas[1],
-    indexSettings: { ranking: ["desc(price)", ...ranking] },
-  });
+  await adminClient.setSettings(
+    {
+      indexName: replicas[1],
+      indexSettings: { ranking: ["desc(price)", ...ranking] },
+    },
+    ALGOLIA_TIMEOUTS,
+  );
 
-  await adminClient.setSettings({
-    indexName: replicas[2],
-    indexSettings: { ranking: ["asc(name)", ...ranking] },
-  });
+  await adminClient.setSettings(
+    {
+      indexName: replicas[2],
+      indexSettings: { ranking: ["asc(name)", ...ranking] },
+    },
+    ALGOLIA_TIMEOUTS,
+  );
 }
 
 function toAlgoliaRecord(product) {
@@ -86,13 +107,8 @@ export async function indexProducts(products) {
       objects: records,
       waitForTasks: true,
     },
-    {
-      timeouts: {
-        connect: 2000,
-        read: 5000,
-        write: 5000,
-      },
-    },
+
+    ALGOLIA_TIMEOUTS,
   );
 
   return records.length;
@@ -108,13 +124,7 @@ export async function removeProducts(objectIDs) {
       indexName: INDEX_NAME,
       objectIDs: objectIDs.map(String),
     },
-    {
-      timeouts: {
-        connect: 2000,
-        read: 5000,
-        write: 5000,
-      },
-    },
+    ALGOLIA_TIMEOUTS,
   );
 
   return objectIDs.length;
@@ -169,16 +179,29 @@ export async function searchProducts(
     },
   );
 
-  const products = response.hits.map((hit) => ({
-    id: hit.id,
-    sku: hit.sku,
-    name: hit.name,
-    category: hit.category,
-    price: hit.price,
-    stock: hit.stock,
-    description: hit.description,
-    image_url: hit.image_url,
-  }));
+  const products = response.hits.flatMap((hit) => {
+    const result = algoliaProductSchema.safeParse(hit);
+
+    if (!result.success) {
+      console.warn("Invalid product data from Algolia:", result.error.issues);
+      return [];
+    }
+
+    const product = result.data;
+
+    return [
+      {
+        id: product.id,
+        sku: product.sku,
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        stock: product.stock,
+        description: product.description,
+        image_url: product.image_url,
+      },
+    ];
+  });
 
   const total = response.nbHits ?? 0;
 

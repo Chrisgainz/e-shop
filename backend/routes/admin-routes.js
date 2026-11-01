@@ -534,8 +534,12 @@ router.post("/admin/products/import/:format", async (req, res) => {
 
     console.error("Supplier import failed:", error);
 
-    res.status(500).json({
-      error: "Kunde inte importera leverantörskatalogen.",
+    const isTimeout = error.status === 503;
+
+    res.status(isTimeout ? 503 : 502).json({
+      error: isTimeout
+        ? "Leverantörens tjänst svarar inte. Försök igen senare."
+        : "Kunde inte hämta eller importera leverantörskatalogen.",
     });
   } finally {
     if (connection) {

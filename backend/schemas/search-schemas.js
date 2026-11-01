@@ -10,3 +10,14 @@ export const searchQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
 });
+
+export const algoliaProductSchema = z.object({
+  id: z.number().int(),
+  sku: z.string(),
+  name: z.string(),
+  category: z.string(),
+  price: z.number(),
+  stock: z.number(),
+  description: z.string(),
+  image_url: z.string(),
+});
