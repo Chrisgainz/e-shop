@@ -58,8 +58,18 @@ app.use("/api", (req, res) => {
 app.use((err, req, res, next) => {
   console.error(`${req.method} ${req.originalUrl} failed: ${err.message}`);
 
-  res.status(500).json({
-    error: "Something went wrong",
+  const status = err.status || 500;
+
+  let message = "Ett oväntat serverfel inträffade. Försök igen senare.";
+
+  if (status === 400) {
+    message = err.message;
+  } else if (status === 502 || status === 503 || err.name === "TimeoutError") {
+    message = "Tjänsten är tillfälligt otillgänglig. Försök igen senare.";
+  }
+
+  res.status(status).json({
+    error: message,
   });
 });
 
@@ -72,14 +82,15 @@ app.use((req, res) => {
 async function startServer() {
   try {
     await configureSearchIndex();
-
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
+    console.log("Algolia search index configured.");
   } catch (error) {
-    console.error("Failed to configure Algolia search:", error);
-    process.exit(1);
+    console.error("Failed to configure Algolia search:", error.message);
+    console.log("Starting server without Algolia configuration.");
   }
+
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
 }
 
 startServer();

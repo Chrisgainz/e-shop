@@ -136,6 +136,14 @@ export async function getSupplierCatalog(format) {
 
     return parseXmlCatalog(buffer);
   } catch (error) {
+    if (error.name === "TimeoutError") {
+      const timeoutError = new Error("Supplier request timed out.", {
+        cause: error,
+      });
+      timeoutError.status = 503;
+      throw timeoutError;
+    }
+
     throw new Error("Could not fetch or parse the supplier catalogue.", {
       cause: error,
     });
