@@ -143,7 +143,7 @@ const AdminProductDetailsPage = () => {
           <label>Produktbeskrivning</label>
           <textarea
             name="description"
-            value={product.description}
+            value={product.description ?? ""}
             onChange={handleChange}
             required
           ></textarea>

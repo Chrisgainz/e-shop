@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styles from "./AdminProductImportPage.module.css";
+import api from "../api/axios";
 
 function AdminProductImportPage() {
   const [loading, setLoading] = useState(false);
@@ -12,31 +13,11 @@ function AdminProductImportPage() {
     setError("");
 
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/admin/products/import/${format}`,
-        {
-          method: "POST",
-        },
-      );
-
-      const responseText = await response.text();
-
-      let data;
-
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        throw new Error(`Invalid server response. Status: ${response.status}`);
-      }
-
-      if (!response.ok) {
-        throw new Error(data.error || "Import failed.");
-      }
-
-      setResult(data);
+      const response = await api.post(`/admin/products/import/${format}`);
+      setResult(response.data);
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : "Something went wrong.",
+        error.response?.data?.error || error.message || "Import failed.",
       );
     } finally {
       setLoading(false);
@@ -116,7 +97,7 @@ function AdminProductImportPage() {
                 {result.skippedProducts.map((product, index) => (
                   <li key={`${product.sku}-${index}`}>
                     <strong>{product.sku ?? "Unknown SKU"}</strong>
-                    {" — "}
+                    {" - "}
                     {product.reasons.join(", ")}
                   </li>
                 ))}
