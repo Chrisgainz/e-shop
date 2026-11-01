@@ -1,8 +1,21 @@
-# GET STARTED 
 
+# Swole e-shop
 
+En e-shop fylld med en massa goa kosttillskott.
 
+# KOM IGÅNG 
 
+1. Klona repot.
+2. Kör npm install i backendmappen samt frontendmappen, 
+navigera sedan till http://localhost:5173 i browsern.
+3. Alternativt gå till den deployade shopen.
+4. .env.example har de variabler som behövs för att appen ska fungera som tänkt. Erhålles separat på säkert sätt. Annars så är shopen deployed så man kan testa den URL nedan.
+
+# LÄNK TILL GITHUB REPO SAMT DEPLOYED SHOP.
+
+gh repo: https://github.com/Chrisgainz/e-shop
+
+länk deployed shop: https://www.swole.se/
 
 
 # SUPPLIER INTEGRATION LABB 1.
@@ -11,8 +24,53 @@ Frågeställning: Fält som jag saknade exempelvis EAN och varianter, hoppade ja
 
 Motivering och svar: Jag valde att lägga till dessa som columner i min databas för enkelhetens skull och för att det var bättre struktur än den jag hade, som var väldigt simpel. Variant används exempelvis ej just nu men det är ju ändå bra att ha den när det ska implementeras.
 
-# SEARCH INTEGRATION LABB 2.
+# REFLEKTION
 
+ 1. 
+ 
+ - Frankfurter REST API tar emot GET förfrågningar från backend som hämtar valutakurser. Den är bra ifall man vill ha en automatisk hämtning av valutakurser som visas på sin e-handel exempelvis.
+- Algolia är ett REST API med SDK som förenklar för utvecklare. Passar bra för indexering och sökning på hemsidan. 
+- Supplier integrationen är ett REST API som bistår med produkter som man hämtar med GET-anrop, i filformat XML eller CSV. Ett smidigt sätt att ta hem en leverantörs katalog med minimal ansträngning.
+- Stripe har ett API som kommunicerar med backend och skickar redirect till deras betalsida, kommunicerar med webhooks samt har SDK. Passar bra för betalning.
+- Supabase är ett API med SDK. Passar bra för att man kan ha bildlagring där, eller om man vill, databas. 
+- Postnords integration är ett REST API där appen i exempelvis checkout kan hämta information om vilka ombud man kan välja för uthämtning bla.
+
+2. 
+
+Anrop till externa tjänster går via express och inte React pga. risken att känslig information som nycklar exempelvis läcker, all data i frontend kan inspekteras av gemene man som är ute på nätet och har lite kunskap. Express fungerar som ett mellanlager mellan externa tjänster och backend.
+Man kan även manipulera prisdata osv. i frontend och därav är det givet att sådan data skäts i backend.
+
+3. 
+
+Frankfurter: Det är bra att använda för att man slipper bygga en egen funktion som räknar ut allt, då skulle man behöva underhålla den och ha aktuella kurser osv, vilket är helt hopplöst. 
+
+Supplier API: Det är bra för att man har en pipeline direkt till källan av produkter med den senaste informationen, och det är enkelt at med ett klick få hem hela katalogen rakt in i sin databas till exempel. Det skulle nog krävas lite arbete att bygga och eftersom man inte har den access som supplier har så är det inte lika tillförlitligt.
+
+Algolia: Den är bra för att den är en färdig sökmotor med en massa avancerad logik bakom, det skulle krävas lång tid och kunskap för att komma i närheten av vad de har att erbjuda.
+
+Supabase bildlagring: Är en bra tjänst för att lagra bilder då den är uppsatt på ett enkelt sett och har SDK för användarvänlighet, man slipper också fixa egen lagring någon annan stans och krångla med ett bygge från grunden.
+
+Postnord:Är smidigt eftersom man får infon direkt från källan, de har full kolla på alla sina utlämningsställen och fraktalternativ, vilket känns som en omöjlighet att fixa själv i samma utsträckning.
+
+Stripe: Det är bättre att använda Stripe eftersom de tillhandahåller betalningar som kräver mycket säkerhet. Det känns som en smärre omöjlighet att bygga något som detta och skulle antagligen kräva en massa godkännanden, certifikat osv.
+
+4. 
+
+Frankfurter: Om Frankfurter ballar ur kan cachen hålla kvar valutaomvandlingen ett tag, men är det nere för länge så kommer inte omvandling av valuta ske längre.
+
+Supplier API: Om supplierns API går ner så kan man inte hämta den senaste informationen om produkter, dock så finns det som man hämtat innan kvar och kan visas.
+
+Algolia: Sökfunktionen slutar fungera. Backend försöker konfiguera Algolia vid uppstart men fungerar utan Algolia ifall tjänsten är nere.
+
+Supabase: Ifall denna tjänst ligger nere får sidan problem med att visa bilder, och man borde ha någon slags backup för detta egentligen.
+
+Stripe: Ligger Stripe nere så kan kunden inte genomföra sin betalning, kunden får förska igen senare i detta fall.
+
+Postnord: Om Postnords API är nere så kan inte kunden få information om frakt och utlämningsställen. Fraktpris beräknas dock i backend samt hemleverans funkar ändå.
+
+5.
+
+Om man tar Supabase bildlagring som exempel, så får man ju lite på en extern aktör istället för sig själv. Vi måste förhålla oss till deras användarvillkor, priser och lagringsbegränsningar. Har man känsliga uppgifter så kan de läcka också vid databasinträng exempelvis. Man får anta att de har god säkerhet men man kan aldrig lita fullt ut på externa aktörer.
 
 
 
