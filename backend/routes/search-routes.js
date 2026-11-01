@@ -34,7 +34,7 @@ router.get("/", async (req, res) => {
     console.error("Product search failed:", error);
 
     return res.status(502).json({
-      error: "Product search is temporarily unavailable. Please try again.",
+      error: "Produktsökning misslyckades.",
     });
   }
 });

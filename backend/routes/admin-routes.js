@@ -188,6 +188,18 @@ router.delete("/admin/products/:id", async (req, res) => {
       req.params.id,
     ]);
 
+    let imageWarning = "";
+
+    if (product.image_path) {
+      try {
+        await removeProductImage(product.image_path);
+      } catch (error) {
+        console.error("Failed to remove product image from Supabase:", error);
+        imageWarning =
+          "Produkten raderades, men bilden kunde inte tas bort från Supabase.";
+      }
+    }
+
     let searchIndexUpdated = true;
 
     try {
@@ -204,12 +216,11 @@ router.delete("/admin/products/:id", async (req, res) => {
     res.json({
       message: "Produkten har tagits bort",
       searchIndexUpdated,
-      ...(searchIndexUpdated
-        ? {}
-        : {
-            warning:
-              "Produkten har tagits bort, men sökindexet kunde inte uppdateras.",
-          }),
+      warning:
+        imageWarning ||
+        (!searchIndexUpdated
+          ? "Produkten har tagits bort, men sökindexet kunde inte uppdateras."
+          : ""),
     });
   } catch (error) {
     console.error("Error deleting product:", error);
@@ -230,6 +241,7 @@ router.delete("/admin/products", async (req, res) => {
       SELECT
         p.id,
         p.sku,
+        p.image_path,
         EXISTS (
           SELECT 1
           FROM order_items oi
@@ -252,6 +264,22 @@ router.delete("/admin/products", async (req, res) => {
 
     await connection.commit();
 
+    let imageWarning = "";
+
+    for (const product of removableProducts) {
+      if (!product.image_path) continue;
+
+      try {
+        await removeProductImage(product.image_path);
+      } catch (error) {
+        console.error(
+          `Failed to remove image for product ${product.sku}:`,
+          error,
+        );
+        imageWarning = "Vissa produktbilder kunde inte tas bort från Supabase.";
+      }
+    }
+
     let searchIndexUpdated = true;
 
     try {
@@ -272,9 +300,11 @@ router.delete("/admin/products", async (req, res) => {
       deleted: removableProducts.length,
       preserved: products.length - removableProducts.length,
       searchIndexUpdated,
-      ...(!searchIndexUpdated && {
-        warning: "MySQL was updated, but Algolia cleanup failed.",
-      }),
+      warning:
+        imageWarning ||
+        (!searchIndexUpdated
+          ? "MySQL uppdaterades, men Algolia kunde inte uppdateras."
+          : ""),
     });
   } catch (error) {
     if (connection) {
@@ -592,6 +622,20 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
     });
   }
 
+  let searchWarning = "";
+
+  try {
+    const [updatedProducts] = await pool.query(
+      "SELECT * FROM products WHERE sku = ?",
+      [sku],
+    );
+
+    await indexProducts(updatedProducts);
+  } catch (error) {
+    console.error("Failed to update Algolia image:", error);
+    searchWarning = "Bilden sparades, men sökindexet kunde inte uppdateras.";
+  }
+
   if (oldImagePath && oldImagePath !== image.path) {
     try {
       await removeProductImage(oldImagePath);
@@ -603,6 +647,7 @@ router.post("/admin/products/:sku/image", receiveImage, async (req, res) => {
   return res.status(201).json({
     path: image.path,
     url: image.url,
+    warning: searchWarning,
   });
 });
 

@@ -73,6 +73,14 @@
   cursor: not-allowed;
 }
 
+.productImage {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  margin: 10px 0;
+}
+
 @media (min-width: 768px) {
   .adminProductsPage {
     padding: 3rem 0;

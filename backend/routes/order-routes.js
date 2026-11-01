@@ -9,7 +9,7 @@ router.get("/orders/status", async (req, res) => {
 
     if (!session_id) {
       return res.status(400).json({
-        error: "Missing Stripe session ID",
+        error: "Saknad Stripe session ID",
       });
     }
 
@@ -20,7 +20,7 @@ router.get("/orders/status", async (req, res) => {
 
     if (rows.length === 0) {
       return res.status(404).json({
-        error: "Order not found",
+        error: "Order hittades inte",
       });
     }
 
@@ -29,7 +29,7 @@ router.get("/orders/status", async (req, res) => {
     console.error("Error checking order status:", error);
 
     res.status(500).json({
-      error: "Failed to check order status",
+      error: "Kunde inte kontrollera orderstatus",
     });
   }
 });
@@ -39,7 +39,7 @@ router.post("/orders", async (req, res) => {
     const { cart, customer } = req.body;
 
     if (!cart || !Array.isArray(cart) || cart.length === 0) {
-      return res.status(400).json({ error: "Cart is empty" });
+      return res.status(400).json({ error: "Varukorgen är tom" });
     }
 
     const [result] = await pool.query(
@@ -55,10 +55,10 @@ router.post("/orders", async (req, res) => {
       );
     }
 
-    res.status(201).json({ message: "Order created", orderId });
+    res.status(201).json({ message: "Order skapad", orderId });
   } catch (error) {
     console.error("Error creating order:", error);
-    res.status(500).json({ error: "Failed to create order" });
+    res.status(500).json({ error: "Kunde inte skapa order" });
   }
 });
 
