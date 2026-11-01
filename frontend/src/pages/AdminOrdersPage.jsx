@@ -23,7 +23,7 @@ const AdminOrdersPage = () => {
 
   return (
     <main className={styles.adminOrdersPage}>
-      <h1>Orders</h1>
+      <h1>Ordrar</h1>
 
       <div className={styles.orderList}>
         {orders.map((order) => (
@@ -36,16 +36,16 @@ const AdminOrdersPage = () => {
             </p>
 
             <p>
-              <strong>Date:</strong> {new Date(order.created_at).toLocaleString()}
+              <strong>Datum:</strong> {new Date(order.created_at).toLocaleString()}
             </p>
 
             <p>
-              <strong>Customer:</strong> {order.customer_name}
+              <strong>Kund:</strong> {order.customer_name}
             </p>
 
             <Link to={`/admin/orders/${order.id}`}
               className={styles.detailsButton}>
-              View Details
+              Se order
             </Link>
 
           </article>

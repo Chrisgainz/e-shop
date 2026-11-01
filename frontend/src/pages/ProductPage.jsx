@@ -60,8 +60,12 @@ const ProductPage = () => {
           EUR: {eurRate ? (Number(product.price) * eurRate).toFixed(2) : "..."}
         </p>
 
-        <button className={styles.buyButton} onClick={() => addToCart(product)}>
-          Lägg till
+        <button
+          className={styles.buyButton}
+          onClick={() => addToCart(product)}
+          disabled={Number(product.stock) <= 0}
+        >
+          {Number(product.stock) <= 0 ? "Slut i lager" : "Köp"}
         </button>
       </div>
     </main>

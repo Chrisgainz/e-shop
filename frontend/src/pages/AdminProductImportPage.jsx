@@ -45,29 +45,29 @@ function AdminProductImportPage() {
 
   return (
     <main className={styles.importPage}>
-      <h1>Import Supplier Products</h1>
+      <h1>Importera produkter från leverantör</h1>
 
       <p className={styles.description}>
-        Import products from the supplier catalogue using CSV or XML. Existing
-        products are updated based on their SKU.
+        Importera produkter från leverantörens katalog med CSV eller XML.
+        Befintliga produkter uppdateras baserat på deras SKU.
       </p>
 
       <section className={styles.importSection}>
-        <h2>Supplier Import</h2>
+        <h2>Import från leverantör</h2>
 
-        <p>Select the format you want to import with.</p>
+        <p>Välj det format du vill importera med.</p>
 
         <div className={styles.importButtons}>
           <button onClick={() => importProducts("csv")} disabled={loading}>
-            Import CSV
+            Importera CSV
           </button>
 
           <button onClick={() => importProducts("xml")} disabled={loading}>
-            Import XML
+            Importera XML
           </button>
         </div>
 
-        {loading && <p className={styles.loading}>Importing products...</p>}
+        {loading && <p className={styles.loading}>Importerar produkter...</p>}
 
         {error && (
           <p className={styles.error} role="alert">
@@ -78,7 +78,7 @@ function AdminProductImportPage() {
 
       {result && (
         <section className={styles.result}>
-          <h2>Import completed: {result.format.toUpperCase()}</h2>
+          <h2>Import slutförd: {result.format.toUpperCase()}</h2>
 
           {result.warning && (
             <p className={styles.warning} role="alert">
@@ -88,29 +88,29 @@ function AdminProductImportPage() {
 
           <ul className={styles.resultList}>
             <li>
-              <span>Products received</span>
+              <span>Mottagna produkter</span>
               <strong>{result.received}</strong>
             </li>
 
             <li>
-              <span>Created</span>
+              <span>Skapade</span>
               <strong>{result.created}</strong>
             </li>
 
             <li>
-              <span>Updated</span>
+              <span>Uppdaterade</span>
               <strong>{result.updated}</strong>
             </li>
 
             <li>
-              <span>Skipped</span>
+              <span>Hoppade över</span>
               <strong>{result.skipped}</strong>
             </li>
           </ul>
 
           {result.skippedProducts.length > 0 && (
             <div className={styles.skipped}>
-              <h3>Skipped products</h3>
+              <h3>Hoppade över produkter</h3>
 
               <ul>
                 {result.skippedProducts.map((product, index) => (

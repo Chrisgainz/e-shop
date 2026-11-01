@@ -9,7 +9,7 @@ const HomePage = () => {
         
           <Link to="/products"
             className={styles.productsButton}
-          >Shop supplements
+          >Handla kosttillskott
           </Link>
 
       </section>

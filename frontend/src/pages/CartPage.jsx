@@ -10,11 +10,11 @@ const CartPage = () => {
 
     return (
         <main className={styles.cartPage}>
-            <h1>Cart</h1>
+            <h1>Varukorg</h1>
 
             {cart.length === 0 ? (
                 <p className={styles.emptyCart}>
-                    Your cart is empty.</p>
+                    Din varukorg är tom.</p>
             ) : (
                 <div className={styles.cartContent}>
                     <ul className={styles.cartList}>
@@ -27,7 +27,7 @@ const CartPage = () => {
                                 />
                                 <div className={styles.itemInfo}>
                                     <h3>{item.name}</h3>
-                                    <p>Price: ${Number(item.price).toFixed(2)}
+                                    <p>Pris: {Number(item.price).toFixed(2)} kr
                                     </p>
                                 </div>
                             </li>
@@ -35,7 +35,7 @@ const CartPage = () => {
                         ))}
                     </ul>
                     <Link to="/checkout"
-                        className={styles.checkoutButton}>Proceed to Checkout</Link>
+                        className={styles.checkoutButton}>Gå till checkout</Link>
                 </div>
             )}
         </main >
