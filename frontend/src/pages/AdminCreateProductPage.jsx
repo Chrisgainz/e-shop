@@ -8,6 +8,7 @@ const AdminCreateProductPage = () => {
   const navigate = useNavigate();
 
   const [warning, setWarning] = useState("");
+  const [imageMessage, setImageMessage] = useState("");
   const [imageFile, setImageFile] = useState(null);
 
   const [creating, setCreating] = useState(false);

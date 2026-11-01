@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
+import AdminAuth from "./components/AdminAuth";
 
 import HomePage from "./pages/HomePage";
 import ProductPage from "./pages/ProductPage";
@@ -11,7 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminCreateProductPage from "./pages/AdminCreateProductPage";
 import AdminProductImportPage from "./pages/AdminProductImportPage";
 import SearchPage from "./pages/SearchPage";
-import ReturnPage from './pages/ReturnPage';
+import ReturnPage from "./pages/ReturnPage";
 
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -33,29 +34,67 @@ function App() {
               <Route path="/products/:id" element={<ProductPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/search" element={<SearchPage />} />
+
               <Route
                 path="/admin/products/new"
-                element={<AdminCreateProductPage />}
+                element={
+                  <AdminAuth>
+                    <AdminCreateProductPage />
+                  </AdminAuth>
+                }
               />
               <Route
                 path="/admin/products/import"
-                element={<AdminProductImportPage />}
+                element={
+                  <AdminAuth>
+                    <AdminProductImportPage />
+                  </AdminAuth>
+                }
               />
               <Route
                 path="/admin/products/:id"
-                element={<AdminProductDetailsPage />}
+                element={
+                  <AdminAuth>
+                    <AdminProductDetailsPage />
+                  </AdminAuth>
+                }
               />
-              <Route path="/admin/products" element={<AdminProductsPage />} />
-              <Route path="/admin/orders" element={<AdminOrdersPage />} />
+              <Route
+                path="/admin/products"
+                element={
+                  <AdminAuth>
+                    <AdminProductsPage />
+                  </AdminAuth>
+                }
+              />
               <Route
                 path="/admin/orders/:id"
-                element={<AdminOrderDetailsPage />}
+                element={
+                  <AdminAuth>
+                    <AdminOrderDetailsPage />
+                  </AdminAuth>
+                }
               />
-              <Route path="/admin" element={<AdminDashboard />} />
+              <Route
+                path="/admin/orders"
+                element={
+                  <AdminAuth>
+                    <AdminOrdersPage />
+                  </AdminAuth>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <AdminAuth>
+                    <AdminDashboard />
+                  </AdminAuth>
+                }
+              />
+
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/return" element={<ReturnPage />} />
-              
             </Routes>
           </main>
           <Footer />

@@ -9,11 +9,15 @@ const ProductCard = ({ product, eurRate }) => {
   return (
     <div className={styles.card}>
       <Link to={`/products/${product.id}`} className={styles.imageLink}>
-        <img
-          className={styles.image}
-          src={product.image_url}
-          alt={product.name}
-        />
+        {product.image_url ? (
+          <img
+            className={styles.image}
+            src={product.image_url}
+            alt={product.name}
+          />
+        ) : (
+          <div className={styles.image}></div>
+        )}
       </Link>
 
       <div className={styles.content}>
