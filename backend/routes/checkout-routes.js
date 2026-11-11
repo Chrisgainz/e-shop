@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import pool from "../db.js";
+import { optionalAuth } from "../middleware/auth-middleware.js";
 import { createEmbeddedCheckout } from "../integrations/payment-adapter.js";
 import {
   SHIPPING_METHODS,
@@ -44,7 +45,7 @@ const Cart = z.object({
     ),
 });
 
-async function createOrder(cart, servicePoint) {
+async function createOrder(cart, servicePoint, userId) {
   const combinedItems = new Map();
 
   for (const item of cart.items) {
@@ -109,13 +110,14 @@ async function createOrder(cart, servicePoint) {
 
     const [result] = await connection.query(
       `INSERT INTO orders
-            (customer_name, customer_email, customer_address,
+            (user_id, customer_name, customer_email, customer_address,
              customer_postal_code, customer_city,
              shipping_method, shipping_cost,
              service_point_id, service_point_country,
              service_point_name, service_point_address, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
       [
+        userId,
         customer.name,
         customer.email,
         address,
@@ -164,7 +166,7 @@ async function createOrder(cart, servicePoint) {
   }
 }
 
-router.post("/embedded", async (req, res) => {
+router.post("/embedded", optionalAuth, async (req, res) => {
   const cart = Cart.safeParse(req.body);
 
   if (!cart.success) {
@@ -190,7 +192,7 @@ router.post("/embedded", async (req, res) => {
   let order;
 
   try {
-    order = await createOrder(cart.data, servicePoint);
+    order = await createOrder(cart.data, servicePoint, req.user?.id ?? null);
   } catch (error) {
     console.error("Could not create order:", error);
 

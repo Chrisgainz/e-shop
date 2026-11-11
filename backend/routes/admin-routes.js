@@ -11,31 +11,14 @@ import {
   uploadProductImage,
   removeProductImage,
 } from "../integrations/storage-adapter.js";
-import adminAuth from "../middleware/admin-auth.js";
+import {
+  verifyAccessToken,
+  requireAdmin,
+} from "../middleware/auth-middleware.js";
 
 const router = express.Router();
 
-router.post("/admin/auth", (req, res) => {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  const { password } = req.body;
-
-  if (!adminPassword) {
-    return res.status(500).json({
-      error: "Admin authentication is not configured.",
-    });
-  }
-
-  if (typeof password !== "string" || password !== adminPassword) {
-    return res.status(401).json({
-      error: "Felaktigt administratörslösenord.",
-    });
-  }
-
-  return res.json({ authenticated: true });
-});
-
-
-router.use("/admin", adminAuth);
+router.use("/admin", verifyAccessToken, requireAdmin);
 
 // Create product
 

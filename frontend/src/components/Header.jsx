@@ -2,10 +2,13 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./Header.module.css";
 import Navbar from "./Navbar";
+import { useAuth } from "../context/AuthContext";
 
 const Header = () => {
   const [searchText, setSearchText] = useState("");
   const navigate = useNavigate();
+
+  const { user, isAdmin, logout } = useAuth();
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -41,6 +44,25 @@ const Header = () => {
         </form>
 
         <Navbar />
+
+        <div className={styles.account}>
+          {user ? (
+            <>
+              <span>{user.email}</span>
+
+              {isAdmin && <Link to="/admin">Admin</Link>}
+
+              <button type="button" onClick={logout}>
+                Logga ut
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Logga in</Link>
+              <Link to="/register">Skapa konto</Link>
+            </>
+          )}
+        </div>
 
         <Link to="/cart" className={styles.cart}>
           Varukorg 🛒
