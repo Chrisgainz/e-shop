@@ -1,4 +1,5 @@
 import express from "express";
+import cookieParser from "cookie-parser";
 import "dotenv/config";
 import cors from "cors";
 import path from "path";
@@ -7,6 +8,7 @@ import { fileURLToPath } from "url";
 import { configureSearchIndex } from "./integrations/search-adapter.js";
 
 import productRoutes from "./routes/product-routes.js";
+import authRoutes from "./routes/auth-routes.js";
 import adminRoutes from "./routes/admin-routes.js";
 import orderRoutes from "./routes/order-routes.js";
 import searchRoutes from "./routes/search-routes.js";
@@ -21,7 +23,12 @@ const PORT = process.env.PORT || 3000;
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+}));
+
+app.use(cookieParser());
 
 app.use((req, res, next) => {
   console.log("[INCOMING REQUEST]", req.method, req.originalUrl);
@@ -40,6 +47,7 @@ app.use("/api/products", (req, res, next) => {
 
 app.use("/api", productRoutes);
 
+app.use("/api/auth", authRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/currency", currencyRoutes);

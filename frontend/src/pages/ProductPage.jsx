@@ -14,14 +14,27 @@ const ProductPage = () => {
   const [product, setProduct] = useState(null);
   const { addToCart } = useContext(CartContext);
   const [eurRate, setEurRate] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchProduct = async () => {
+      setLoading(true);
+      setError("");
+
       try {
         const response = await api.get(`/products/${id}`);
         setProduct(response.data);
       } catch (error) {
         console.error("Error fetching product:", error);
+        setProduct(null);
+        setError(
+          error.response?.status === 404
+            ? "Produkten kunde inte hittas."
+            : "Kunde inte ladda produkten. Försök igen.",
+        );
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -39,10 +52,17 @@ const ProductPage = () => {
       });
   }, []);
 
-  if (!product) {
+  if (loading) {
     return <div>Laddar...</div>;
   }
 
+  if (error) {
+    return <div>{error}</div>;
+  }
+
+  if (!product) {
+    return <div>Produkten kunde inte hittas.</div>;
+  }
   return (
     <main className={styles.productPage}>
       <div className={styles.productImage}>
