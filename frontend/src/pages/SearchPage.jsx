@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
 import styles from "./ProductsPage.module.css";
-import { getRates } from "../services/currency-service.js";
+import { getRates } from "../services/currency-api.js";
 
 const SearchPage = () => {
   const [searchParams] = useSearchParams();

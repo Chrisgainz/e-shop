@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
 import styles from "./ProductsPage.module.css";
-import { getRates } from "../services/currency-service.js";
+import { getRates } from "../services/currency-api.js";
 
 const ProductsPage = () => {
   const [products, setProducts] = useState([]);

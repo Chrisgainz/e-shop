@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import styles from "./ProductPage.module.css";
 import api from "../api/axios";
-import { getRates } from "../services/currency-service.js";
+import { getRates } from "../services/currency-api.js";
 
 const ProductPage = () => {
   const { id } = useParams();
