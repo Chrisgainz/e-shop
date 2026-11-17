@@ -16,6 +16,9 @@ import AdminCreateProductPage from "./pages/AdminCreateProductPage";
 import AdminProductImportPage from "./pages/AdminProductImportPage";
 import SearchPage from "./pages/SearchPage";
 import ReturnPage from "./pages/ReturnPage";
+import GoogleCallbackPage from "./pages/GoogleCallbackPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
+import MyAccountPage from "./pages/MyAccountPage";
 
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -38,7 +41,10 @@ function App() {
                 <Route path="/products" element={<ProductsPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/google/callback" element={<GoogleCallbackPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/my-account/my-orders" element={<MyOrdersPage />} />
+                <Route path="/my-account" element={<MyAccountPage />} />
 
                 <Route
                   path="/admin/products/new"

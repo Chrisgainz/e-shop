@@ -1,14 +1,31 @@
-import api from "./api";
+import api from "../api/axios.js";
 
 const authApi = {
-  register: (email, password) =>
-    api.post("/auth/register", { email, password }),
+  register: async (email, password) => {
+    const response = await api.post("/auth/register", {
+      email,
+      password,
+    });
+    return response.data;
+  },
 
-  login: (email, password) => api.post("/auth/login", { email, password }),
+  login: async (email, password) => {
+    const response = await api.post("/auth/login", {
+      email,
+      password,
+    });
+    return response.data;
+  },
 
-  logout: () => api.post("/auth/logout"),
+  logout: async () => {
+    const response = await api.post("/auth/logout");
+    return response.data;
+  },
 
-  refresh: () => api.post("/auth/refresh"),
+  refresh: async () => {
+    const response = await api.post("/auth/refresh");
+    return response.data;
+  },
 };
 
 export default authApi;

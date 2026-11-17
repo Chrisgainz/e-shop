@@ -1,23 +1,29 @@
-import React from 'react'
-import { Link } from 'react-router-dom';
-import styles from './Navbar.module.css';
+import React from "react";
+import { Link } from "react-router-dom";
+import styles from "./Navbar.module.css";
+import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
-    return (
+  const { user } = useAuth();
 
-        <nav className={styles.navbar}>
+  return (
+    <nav className={styles.navbar}>
+      <ul className={styles.navList}>
+        <li>
+          <Link to="/">Hem</Link>
+        </li>
+        <li>
+          <Link to="/products">Produkter</Link>
+        </li>
 
-            <ul className={styles.navList}>
+        {user && (
+          <li>
+            <Link to="/my-account">Mina sidor</Link>
+          </li>
+        )}
+      </ul>
+    </nav>
+  );
+};
 
-                <li><Link to="/">Hem</Link></li>
-                <li><Link to="/products">Produkter</Link></li>
-               
-
-            </ul>
-
-        </nav>
-
-    )
-}
-
-export default Navbar
+export default Navbar;

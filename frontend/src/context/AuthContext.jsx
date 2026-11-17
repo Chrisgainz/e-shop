@@ -33,6 +33,12 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const refreshUser = async () => {
+    const data = await authApi.refresh();
+    setUser(data.user);
+    return data.user;
+  };
+
   const register = async (email, password) => {
     return await authApi.register(email, password);
   };
@@ -47,6 +53,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    refreshUser,
     loading,
     isAuthenticated: Boolean(user),
     isAdmin: user?.role === "admin",

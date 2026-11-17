@@ -1,0 +1,41 @@
+.myOrdersPage {
+  width: 90%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.myOrdersPage h1 {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.orderCard {
+  border: 1px solid #ddd9d9;
+  padding: 1.5rem;
+}
+
+.orderCard p {
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .myOrdersPage {
+    padding: 3rem 0;
+  }
+
+  .orderList {
+    gap: 1.5rem;
+  }
+
+  .orderCard {
+    padding: 2rem;
+  }
+}
