@@ -2,6 +2,8 @@ import express, { Router } from "express";
 import pool from "../db.js";
 import { verifyWebhook } from "../integrations/payment-adapter.js";
 import { indexProducts } from "../integrations/search-adapter.js";
+import { sendEmail } from "../integrations/email-adapter.js";
+import { orderConfirmation } from "../lib/orderConfirmation.js";
 
 const router = Router();
 
@@ -43,6 +45,8 @@ router.post(
         const connection = await pool.getConnection();
         const updatedProductIds = [];
 
+        let orderWasJustPaid = false;
+
         try {
           await connection.beginTransaction();
 
@@ -62,6 +66,8 @@ router.post(
               "UPDATE orders SET status = 'paid' WHERE id = ? AND status = 'pending'",
               [orderId],
             );
+
+            orderWasJustPaid = true;
 
             const [items] = await connection.query(
               `SELECT oi.product_id, oi.quantity
@@ -112,6 +118,58 @@ router.post(
             await indexProducts(products);
           } catch (error) {
             console.error("[WEBHOOK] Could not update Algolia index:", error);
+          }
+        }
+
+        if (orderWasJustPaid) {
+          try {
+            const [orderItems] = await pool.query(
+              `SELECT
+        o.id,
+        o.customer_name,
+        o.customer_email,
+        o.shipping_cost,
+        oi.product_id,
+        oi.quantity,
+        oi.price,
+        COALESCE(p.name, CONCAT('Produkt #', oi.product_id)) AS product_name
+      FROM orders o
+      JOIN order_items oi ON oi.order_id = o.id
+      LEFT JOIN products p ON p.id = oi.product_id
+      WHERE o.id = ?
+      ORDER BY oi.id`,
+              [orderId],
+            );
+
+            if (orderItems.length === 0) {
+              throw new Error(`No order items found for order ${orderId}`);
+            }
+
+            const order = {
+              id: orderItems[0].id,
+              name: orderItems[0].customer_name,
+              email: orderItems[0].customer_email,
+              shippingCost: Number(orderItems[0].shipping_cost),
+              items: orderItems.map((item) => ({
+                title: item.product_name,
+                quantity: Number(item.quantity),
+                price: Number(item.price),
+              })),
+            };
+
+            const emailContent = orderConfirmation(order);
+
+            await sendEmail({
+              ...emailContent,
+              orderId,
+            });
+
+            console.log("[WEBHOOK] Confirmation email sent:", orderId);
+          } catch (error) {
+            console.error(
+              "[WEBHOOK] Could not send confirmation email:",
+              error,
+            );
           }
         }
 
