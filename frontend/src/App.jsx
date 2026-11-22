@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -41,10 +41,28 @@ function App() {
                 <Route path="/products" element={<ProductsPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/google/callback" element={<GoogleCallbackPage />} />
+                <Route
+                  path="/google/callback"
+                  element={<GoogleCallbackPage />}
+                />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/my-account/my-orders" element={<MyOrdersPage />} />
-                <Route path="/my-account" element={<MyAccountPage />} />
+
+                <Route
+                  path="/my-account/my-orders"
+                  element={
+                    <ProtectedRoute>
+                      <MyOrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-account"
+                  element={
+                    <ProtectedRoute>
+                      <MyAccountPage />
+                    </ProtectedRoute>
+                  }
+                />
 
                 <Route
                   path="/admin/products/new"
@@ -106,6 +124,8 @@ function App() {
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/return" element={<ReturnPage />} />
+
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
             <Footer />

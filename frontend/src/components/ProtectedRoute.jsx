@@ -6,7 +6,7 @@ function ProtectedRoute({ children, requireAdmin = false }) {
   const { user, loading, isAdmin } = useAuth();
 
   if (loading) {
-    return <p>Kontrollerar inloggning...</p>;
+    return <p></p>;
   }
 
   if (!user) {

@@ -12,6 +12,8 @@ import { REFRESH_TOKEN_EXPIRES_IN } from "../config/auth-config.js";
 import cookieOptions from "../config/cookie-config.js";
 import { createAccessToken } from "../lib/token.js";
 
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+
 const router = express.Router();
 
 // GOOGLE AUTH
@@ -48,11 +50,11 @@ router.get("/google/callback", async (req, res) => {
     const codeVerifier = req.cookies.oauth_code_verifier;
 
     if (error) {
-      return res.redirect("http://localhost:5173/login?error=google_cancelled");
+      return res.redirect(`${FRONTEND_URL}/login?error=google_cancelled`);
     }
 
     if (typeof code !== "string" || typeof state !== "string" || !savedState) {
-      return res.redirect("http://localhost:5173/login?error=google_failed");
+      return res.redirect(`${FRONTEND_URL}/login?error=google_failed`);
     }
 
     const receivedState = Buffer.from(state);
@@ -72,7 +74,7 @@ router.get("/google/callback", async (req, res) => {
         path: "/api/auth",
       });
 
-      return res.redirect("http://localhost:5173/login?error=google_failed");
+      return res.redirect(`${FRONTEND_URL}/login?error=google_failed`);
     }
 
     if (!codeVerifier) {
@@ -86,7 +88,7 @@ router.get("/google/callback", async (req, res) => {
         path: "/api/auth",
       });
 
-      return res.redirect("http://localhost:5173/login?error=google_failed");
+      return res.redirect(`${FRONTEND_URL}/login?error=google_failed`);
     }
 
     res.clearCookie("oauth_state", {
@@ -102,9 +104,9 @@ router.get("/google/callback", async (req, res) => {
     const googleUser = await exchangeCode(code, codeVerifier);
 
     if (googleUser.emailVerified !== true) {
-      return res.status(403).json({
-        error: "Google-kontot har ingen verifierad e-postadress.",
-      });
+      return res.redirect(
+        `${FRONTEND_URL}/login?error=google_no_verified_email`,
+      );
     }
 
     const connection = await pool.getConnection();
@@ -182,7 +184,7 @@ router.get("/google/callback", async (req, res) => {
       const accessToken = createAccessToken(user);
 
       const refreshToken = jwt.sign(
-        { userId: user.id },
+        { userId: user.id, jti: crypto.randomUUID() },
         process.env.REFRESH_TOKEN_SECRET,
         { expiresIn: REFRESH_TOKEN_EXPIRES_IN },
       );
@@ -215,7 +217,7 @@ router.get("/google/callback", async (req, res) => {
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
 
-      return res.redirect("http://localhost:5173/google/callback");
+      return res.redirect(`${FRONTEND_URL}/google/callback`);
     } catch (error) {
       await connection.rollback();
       throw error;
@@ -235,7 +237,7 @@ router.get("/google/callback", async (req, res) => {
       path: "/api/auth",
     });
 
-    return res.redirect("http://localhost:5173/login?error=google_failed");
+    return res.redirect(`${FRONTEND_URL}/login?error=google_failed`);
   }
 });
 
@@ -385,7 +387,7 @@ router.post("/login", async (req, res) => {
     const accessToken = createAccessToken(user);
 
     const refreshToken = jwt.sign(
-      { userId: user.id },
+      { userId: user.id, jti: crypto.randomUUID() },
       process.env.REFRESH_TOKEN_SECRET,
       { expiresIn: REFRESH_TOKEN_EXPIRES_IN },
     );
@@ -514,7 +516,7 @@ router.post("/refresh", async (req, res) => {
     const accessToken = createAccessToken(user);
 
     const newRefreshToken = jwt.sign(
-      { userId: user.id },
+      { userId: user.id, jti: crypto.randomUUID() },
       process.env.REFRESH_TOKEN_SECRET,
       { expiresIn: REFRESH_TOKEN_EXPIRES_IN },
     );
