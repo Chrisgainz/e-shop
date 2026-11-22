@@ -881,7 +881,7 @@ Googles tokens hanteras endast av backend och når inte frontend, de används en
 shoppen vet vem hen är, och vad state och PKCE skyddar mot, och vilket eller vilka
 du valde.
 
-1. SVAR: I mitt projekt har jag två olika sätt att logga in, det ena är via google OAuth. När man klickar på knappen "Logga in meed google" på inloggningssidan så skickas man till backendens route /api/auth/google: 
+SVAR: I mitt projekt har jag två olika sätt att logga in, det ena är via google OAuth. När man klickar på knappen "Logga in meed google" på inloggningssidan så skickas man till backendens route /api/auth/google: 
 
 router.get("/google", (req, res) => {
   const state = randomString();
@@ -946,7 +946,7 @@ När användaren identifierats använder hemsidan egna access och refresh tokens
 2. Tokens: vilka tokens shoppen får från tjänsterna, vad de används till, var de sparas
 och hur länge de gäller.
 
-2. SVAR: Det finns fyra olika tokens som berörs i projektet.
+SVAR: Det finns fyra olika tokens som berörs i projektet.
 
 - Google ID-token: Innehåller information om användarens identitet och används för att identifiera användaren i Swole. Sparas inte permanent i webbläsare eller db.
 
@@ -960,7 +960,7 @@ och hur länge de gäller.
 3. Session eller JWT: hur shoppen håller användaren inloggad efter inloggningen, och
 varför du valde så.
 
-3. SVAR: Vid inlogg skapar backend en refresh token samt en access token som sparas i http only cookies. 
+SVAR: Vid inlogg skapar backend en refresh token samt en access token som sparas i http only cookies. 
 Vid API anrop skickar webläsaren automatiskt med access token cookien och min auth-middleware verifierar den med jwt.verify().
 Efter verifieringen hämtar middleware användaren från db med hjälp av userid från JWT-tokens payload. Användarinformationen läggs sedan i req.user.
 När access token gått ut används refresh token för att skapa en ny access token och en ny refresh token. Den gamla refresh token återkallas o ersätts med en ny.
