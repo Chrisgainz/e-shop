@@ -16,7 +16,7 @@ function GoogleCallbackPage() {
     }
   }, [user, loading, navigate]);
 
-  return <p>Slutför Google-inloggningen...</p>;
+  return <p></p>;
 }
 
 export default GoogleCallbackPage;

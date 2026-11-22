@@ -17,6 +17,7 @@ function LoginPage() {
   const googleErrorMessages = {
     google_cancelled: "Google-inloggningen avbröts.",
     google_failed: "Det gick inte att logga in med Google. Försök igen.",
+    google_no_verified_email: "Din e-postadress hos Google är inte verifierad.",
   };
 
   const handleSubmit = async (e) => {
@@ -81,13 +82,10 @@ function LoginPage() {
           Logga in med Google
         </button>
 
- <p>
-        Har du inget konto? <Link to="/register">Skapa konto</Link>
-      </p>
-
+        <p>
+          Har du inget konto? <Link to="/register">Skapa konto</Link>
+        </p>
       </div>
-
-     
     </main>
   );
 }
