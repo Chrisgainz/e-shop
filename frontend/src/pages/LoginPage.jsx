@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import styles from "./LoginPage.module.css";
 
 function LoginPage() {
   const { login } = useAuth();
@@ -35,11 +36,11 @@ function LoginPage() {
   };
 
   return (
-    <main>
+    <main className={styles.loginPage}>
       <h1>Logga in</h1>
 
-      <form onSubmit={handleSubmit}>
-        <div>
+      <form className={styles.loginForm} onSubmit={handleSubmit}>
+        <div className={styles.inputGroup}>
           <label htmlFor="email">E-post</label>
           <input
             id="email"
@@ -50,7 +51,7 @@ function LoginPage() {
           />
         </div>
 
-        <div>
+        <div className={styles.inputGroup}>
           <label htmlFor="password">Lösenord</label>
           <input
             id="password"
@@ -70,9 +71,7 @@ function LoginPage() {
         </button>
       </form>
 
-      <div>
-        <p>eller</p>
-
+      <div className={styles.extAuth}>
         <button
           type="button"
           onClick={() => {
@@ -81,11 +80,14 @@ function LoginPage() {
         >
           Logga in med Google
         </button>
-      </div>
 
-      <p>
+ <p>
         Har du inget konto? <Link to="/register">Skapa konto</Link>
       </p>
+
+      </div>
+
+     
     </main>
   );
 }

@@ -10,6 +10,38 @@
   border-bottom: 1px solid yellow;
 }
 
+.account {
+display: flex;
+flex-direction: column;
+text-align: center;
+gap: 0.8rem;
+}
+
+.account span {
+  color: white;
+}
+
+.account a {
+  color: white;
+  text-decoration: none;
+  margin: 0 0.5rem;
+}
+
+.account a:hover {
+  color: yellow;
+}
+
+.account button {
+  background-color: transparent;
+  border: none;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+  color: yellow;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0;
+}
+
 .headerTop {
   width: 100%;
   display: flex;
@@ -33,7 +65,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-width: 250px;
+  min-width: 0;
   height: 48px;
   background-color: white;
   border: 1px solid #ccc;
@@ -50,6 +82,7 @@
   cursor: pointer;
   font-size: 1.2rem;
 }
+
 
 .searchForm input {
   flex: 1;

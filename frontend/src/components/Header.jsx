@@ -32,7 +32,7 @@ const Header = () => {
         </Link>
 
         <form className={styles.searchForm} onSubmit={handleSearch}>
-          <button type="submit" aria-label="Search"></button>
+          <button type="submit" aria-label="Search">🔍</button>
 
           <input
             type="search"
@@ -48,11 +48,11 @@ const Header = () => {
         <div className={styles.account}>
           {user ? (
             <>
-              <span>{user.email}</span>
+              <span>{user.username}</span>
 
               {isAdmin && <Link to="/admin">Admin</Link>}
 
-              <button type="button" onClick={logout}>
+              <button className={styles.loginButton} type="button" onClick={logout}>
                 Logga ut
               </button>
             </>

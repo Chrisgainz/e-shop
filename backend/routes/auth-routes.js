@@ -359,7 +359,7 @@ router.post("/login", async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     const [users] = await pool.query(
-      `SELECT id, email, password_hash, role
+      `SELECT id, username, email, password_hash, role
    FROM users
    WHERE email = ?
    AND password_hash IS NOT NULL`,
@@ -420,6 +420,7 @@ router.post("/login", async (req, res) => {
       message: "Inloggningen lyckades.",
       user: {
         id: user.id,
+        username: user.username,
         email: user.email,
         role: user.role,
       },
@@ -432,8 +433,6 @@ router.post("/login", async (req, res) => {
     });
   }
 });
-
-// REFRESH
 
 // REFRESH
 
@@ -495,7 +494,7 @@ router.post("/refresh", async (req, res) => {
     const session = sessions[0];
 
     const [users] = await connection.query(
-      `SELECT id, email, role
+      `SELECT id, username, email, role
        FROM users
        WHERE id = ?`,
       [session.user_id],
@@ -570,6 +569,7 @@ router.post("/refresh", async (req, res) => {
       message: "Sessionen har förnyats.",
       user: {
         id: user.id,
+        username: user.username,
         email: user.email,
         role: user.role,
       },
