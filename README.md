@@ -860,3 +860,111 @@ Terminalen måste vara öppen: Webhooks når bara backend så länge stripe list
 Hemligheten är oförändrad: Signeringshemligheten (whsec_...) var samma som förut och matchar STRIPE_WEBHOOK_SECRET. Den skrevs ut i terminalen av CLI:t. Den gäller bara testläget, men räkna den som lokal.
 Nytt testköp: Jag har inte lagt något nytt köp. Lägg ett och kontrollera att ordern blir paid direkt och att en POST syns i loggen.
 
+
+
+
+
+
+                           //    LABB 6    //
+
+Shoppens egen inloggning: efter callbacken loggar shoppen in kunden med en
+session eller en JWT i en httpOnly-cookie. Googles tokens når aldrig webbläsaren.
+Motivera ditt val i README.
+
+SVAR: Efter att använderaen loggat in via Google och skickats tillbaka till Swole så verifierar backend Googles ID-token.
+När användaren identifierats så skapar Swole sina egna JWT tokens, en access och en refresh token vilka skickas till webbläsaren i http only cookies.
+Googles tokens hanteras endast av backend och når inte frontend, de används endast för verifiering av en användares identitet, efter det så används Swoles egna JWT för fortsatt användarens fortsatta inloggning. Mer motivering finns under inl.uppg 2. 
+
+                      //   INLÄMNINGSUPPGIFT 2    //
+
+1. Inloggningsflödet: stegen från att användaren klickar på "Logga in med …" tills
+shoppen vet vem hen är, och vad state och PKCE skyddar mot, och vilket eller vilka
+du valde.
+
+1. SVAR: I mitt projekt har jag två olika sätt att logga in, det ena är via google OAuth. När man klickar på knappen "Logga in meed google" på inloggningssidan så skickas man till backendens route /api/auth/google: 
+
+router.get("/google", (req, res) => {
+  const state = randomString();
+  const codeVerifier = randomString();
+  const codeChallenge = toCodeChallenge(codeVerifier);
+
+  res.cookie("oauth_state", state, {
+    ...cookieOptions,
+    path: "/api/auth",
+    maxAge: 10 * 60 * 1000,
+  });
+
+  res.cookie("oauth_code_verifier", codeVerifier, {
+    ...cookieOptions,
+    path: "/api/auth",
+    maxAge: 10 * 60 * 1000,
+  });
+
+  const authorizeUrl = getAuthorizeUrl(state, codeChallenge);
+
+  return res.redirect(authorizeUrl);
+});
+
+
+Här skapas ett slumpat state och en code verifier med hjälp av funktionerna som importeras från lib/pkce.js:
+
+
+import { createHash, randomBytes } from "node:crypto";
+
+export const randomString = () => {
+  return randomBytes(32).toString("base64url");
+};
+
+export const toCodeChallenge = (codeVerifier) => {
+  return createHash("sha256").update(codeVerifier).digest("base64url");
+};
+
+
+Utifrån codeVerifier skapas en codeChallenge med SHA-256 Base64URL.
+Värdena sparas tillfälligt i två separata http-only cookies som är giltiga i 10 minuter.
+Efter det skickas användaren till google för att logga in.
+När användaren har loggat in skickas man tillbaka till Swole till /api/auth/google/callback med en authorization code och statevärdet. 
+Backend kontrollerar först om det mottagna state stämmer med det sparade state.
+Denna procedur skyddar mot cross-site request forgery (CSRF) attacker.
+Efter används den sparade codeVerifier för att byta auth code mot tokens hos Google.
+Backend verifierar sen Googles ID-token och när identiteen verifierats så används Google sub för att söka efter en befintlig koppling i table user_identities.
+
+const [identities] = await connection.query(
+        `SELECT u.id, u.email, u.username, u.role
+     FROM user_identities ui
+     JOIN users u ON ui.user_id = u.id
+     WHERE ui.provider = 'google'
+     AND ui.provider_sub = ?`,
+        [googleUser.sub],
+      );
+
+Saknas ui så skapas ett nytt konto i users table och en koppling till google i user_identities table.
+Jag använder både state och pkce. State skyddar OAuth flödet mot CSRF-attacker medans pkce skyddar auth code genom att man måste ha tillgång till codeVerifier. 
+När användaren identifierats använder hemsidan egna access och refresh tokens.
+
+
+2. Tokens: vilka tokens shoppen får från tjänsterna, vad de används till, var de sparas
+och hur länge de gäller.
+
+2. SVAR: Det finns fyra olika tokens som berörs i projektet.
+
+- Google ID-token: Innehåller information om användarens identitet och används för att identifiera användaren i Swole. Sparas inte permanent i webbläsare eller db.
+
+- Google access token: Används för att få tillgång till Googles API:er, används inte i Swoles interna system.
+
+- (Swole) Access token: Används för att autentisera en användares API anrop. Swoles egna JWT sparas i http only cookie, lagras i 15 minuter.
+
+- (Swole) Refresh token: Används för att förnya access token,sparas som http only cookie, och endast en som hash i db. Sparas som just hash pga. säkerhet ifall db blir hackad, så alla cookies inte läcker. Roteras när refresh token används för att förnya sessionen., lagras i 7 dagar.
+
+
+3. Session eller JWT: hur shoppen håller användaren inloggad efter inloggningen, och
+varför du valde så.
+
+3. SVAR: Vid inlogg skapar backend en refresh token samt en access token som sparas i http only cookies. 
+Vid API anrop skickar webläsaren automatiskt med access token cookien och min auth-middleware verifierar den med jwt.verify().
+Efter verifieringen hämtar middleware användaren från db med hjälp av userid från JWT-tokens payload. Användarinformationen läggs sedan i req.user.
+När access token gått ut används refresh token för att skapa en ny access token och en ny refresh token. Den gamla refresh token återkallas o ersätts med en ny.
+Vid logout återkallas refresh token i db och båda cookies tas bort.
+
+Jag valde att använda JWT för att det funkar bra med en app där frontend och backend kommunicerar med API:er, och det ger en bra lösning med autentisering. Och kortlivade tokens ger en bra säkerhet eftersom tiden en stulen token kan användas är begränsad. Tillsammans med hashning, http only och rotation så skapar detta flera olika lager av säkerhet som gör det svårare för hackers vid eventuellt intrång.
+
