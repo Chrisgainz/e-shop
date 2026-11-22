@@ -1,8 +1,9 @@
 import api from "../api/axios.js";
 
 const authApi = {
-  register: async (email, password) => {
+  register: async (username,email, password) => {
     const response = await api.post("/auth/register", {
+      username,
       email,
       password,
     });

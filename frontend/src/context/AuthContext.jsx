@@ -29,18 +29,24 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const data = await authApi.login(email, password);
+
+ console.log("USER FROM LOGIN:", data.user);
+
     setUser(data.user);
     return data.user;
   };
 
   const refreshUser = async () => {
     const data = await authApi.refresh();
+
+ console.log("USER FROM LOGIN:", data.user);
+
     setUser(data.user);
     return data.user;
   };
 
-  const register = async (email, password) => {
-    return await authApi.register(email, password);
+  const register = async (username, email, password) => {
+    return await authApi.register(username, email, password);
   };
 
   const logout = async () => {

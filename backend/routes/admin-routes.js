@@ -6,6 +6,7 @@ import { importedProductSchema } from "../schemas/supplier-schemas.js";
 import {
   indexProducts,
   removeProducts,
+  replaceAllProducts,
 } from "../integrations/search-adapter.js";
 import {
   uploadProductImage,
@@ -290,16 +291,14 @@ router.delete("/admin/products", async (req, res) => {
     let searchIndexUpdated = true;
 
     try {
-      const objectIDs = products.map((product) =>
-        product.sku ? String(product.sku) : `product-${product.id}`,
+      const [remainingProducts] = await connection.query(
+        "SELECT * FROM products",
       );
 
-      if (objectIDs.length > 0) {
-        await removeProducts(objectIDs);
-      }
+      await replaceAllProducts(remainingProducts);
     } catch (error) {
       searchIndexUpdated = false;
-      console.error("Failed to clear Algolia products:", error);
+      console.error("Failed to sync Algolia after clearing products:", error);
     }
 
     return res.json({

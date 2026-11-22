@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import styles from "./RegisterPage.module.css";
 
 function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,7 +22,7 @@ function RegisterPage() {
     setLoading(true);
 
     try {
-      await register(email, password);
+      await register(username,email, password);
 
       setMessage("Kontot har skapats!");
 
@@ -35,11 +37,25 @@ function RegisterPage() {
   };
 
   return (
-    <main>
+    <main className={styles.registerPage}>
       <h1>Skapa konto</h1>
 
-      <form onSubmit={handleSubmit}>
-        <div>
+      <form className={styles.registerForm} onSubmit={handleSubmit} >
+        <div className={styles.inputGroup}>
+          <label htmlFor="username">Användarnamn</label>
+          <input
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            minLength={3}
+            maxLength={20}
+            pattern="[a-zA-Z0-9_]+"
+            required
+          />
+        </div>
+
+        <div className={styles.inputGroup}>
           <label htmlFor="email">E-post</label>
           <input
             id="email"
@@ -50,7 +66,7 @@ function RegisterPage() {
           />
         </div>
 
-        <div>
+        <div className={styles.inputGroup}>
           <label htmlFor="password">Lösenord</label>
           <input
             id="password"
@@ -59,6 +75,7 @@ function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             minLength={8}
             required
+            autoComplete="new-password"
           />
         </div>
 
@@ -70,9 +87,7 @@ function RegisterPage() {
         </button>
       </form>
 
-      <p>
-        Har du redan ett konto? <Link to="/login">Logga in</Link>
-      </p>
+      
     </main>
   );
 }

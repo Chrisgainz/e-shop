@@ -8,7 +8,7 @@ const MyAccountPage = () => {
     <main className={styles.myAccountPage}>
       <h1>Mina sidor</h1>
 
-      <div className={styles.accountLinks}>
+      <div className={styles.accountNav}>
         <Link to="/my-account/details">Mina uppgifter</Link>
 
         <Link to="/my-account/my-orders">Mina ordrar</Link>

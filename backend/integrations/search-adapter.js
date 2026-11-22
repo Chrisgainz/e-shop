@@ -105,7 +105,6 @@ export async function indexProducts(products) {
     {
       indexName: INDEX_NAME,
       objects: records,
-      waitForTasks: true,
     },
 
     ALGOLIA_TIMEOUTS,
@@ -215,4 +214,27 @@ export async function searchProducts(
       categories: Object.keys(response.facets?.category ?? {}),
     },
   };
+}
+
+export async function replaceAllProducts(products) {
+  const clearResult = await adminClient.clearObjects(
+    {
+      indexName: INDEX_NAME,
+    },
+    ALGOLIA_TIMEOUTS,
+  );
+
+  await adminClient.waitForTask(
+    {
+      indexName: INDEX_NAME,
+      taskID: clearResult.taskID,
+    },
+    ALGOLIA_TIMEOUTS,
+  );
+
+  if (products.length > 0) {
+    await indexProducts(products);
+  }
+
+  return products.length;
 }

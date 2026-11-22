@@ -29,7 +29,7 @@ const AdminOrderDetailsPage = () => {
   }, [id]);
 
   if (!order) {
-    return <p>Laddar...</p>;
+    return <p></p>;
   }
 
   return (

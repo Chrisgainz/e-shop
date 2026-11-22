@@ -1,0 +1,112 @@
+.registerPage {
+  display: flex;
+  flex-direction: column;
+  width: 90%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.registerPage h1 {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.8rem;
+}
+
+.registerForm {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.inputGroup {
+  position: relative;
+  width: 90%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.inputGroup label {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.8rem;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.inputGroup input {
+  width: 100%;
+  padding: 1.2rem 0.8rem 0.5rem;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  border-radius: 4px;
+}
+
+.inputGroup input:focus {
+  outline: 2px solid #111;
+}
+
+.inputGroup input:hover {
+  background-color: #f3eded;
+}
+
+.registerForm button {
+  width: 100%;
+  background-color: #111;
+  color: yellow;
+  border: none;
+  margin-top: 1.2rem;
+  padding: 1rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.registerForm button:hover {
+  background-color: rgb(65, 62, 62);
+}
+
+.registerForm button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.extAuth {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 3rem;
+}
+
+.extAuth p {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.registerPage a {
+  color: #111;
+  font-weight: 600;
+}
+
+.registerPage a:hover {
+  color: #e6d900;
+}
+
+@media (min-width: 768px) {
+  .registerPage {
+    padding: 3rem 0;
+  }
+
+  .registerPage h1 {
+    margin: 2rem 0 3rem;
+    font-size: 2.2rem;
+  }
+
+  .registerForm button {
+    width: 300px;
+    margin: 2rem auto 0;
+  }
+
+ 
+}

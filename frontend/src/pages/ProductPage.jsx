@@ -53,7 +53,7 @@ const ProductPage = () => {
   }, []);
 
   if (loading) {
-    return <div>Laddar...</div>;
+    return <div></div>;
   }
 
   if (error) {
@@ -71,6 +71,8 @@ const ProductPage = () => {
 
       <div className={styles.productInfo}>
         <h1>{product.name}</h1>
+
+        
 
         <p className={styles.price}>
           Pris: {Number(product.price).toFixed(2)} kr
