@@ -1,22 +1,11 @@
 
 # Swole e-shop
 
-En e-shop fylld med en massa goa kosttillskott.
-
-# KOM IGÅNG 
-
-1. Klona repot.
-2. Kör npm install i backendmappen samt frontendmappen, 
-navigera sedan till http://localhost:5173 i browsern.
-3. Alternativt gå till den deployade shopen.
-4. .env.example har de variabler som behövs för att appen ska fungera som tänkt. Erhålles separat på säkert sätt. Annars så är shopen deployed så man kan testa den URL nedan.
+En e-shop med kosttillskott.
 
 # LÄNK TILL GITHUB REPO SAMT DEPLOYED SHOP.
 
-gh repo: https://github.com/Chrisgainz/e-shop
-
-länk deployed shop: https://www.swole.se/
-
+Länk deployed shop: https://www.swole.se/
 
 # SUPPLIER INTEGRATION LABB 1.
 
